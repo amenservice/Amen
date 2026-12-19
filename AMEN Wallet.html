@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AMEN Wallet</title>
+  <style>
+    :root {
+      --primary: #0052cc; --primary-dark: #003d99; --primary-light: #e6f0ff;
+      --bg: #f4f6f9; --card: #ffffff; --text: #1a202c; --muted: #64748b;
+      --ok: #16a34a; --ok-bg: #dcfce7; --bad: #dc2626; --bad-bg: #fee2e2;
+      --border: #e2e8f0; --shadow: 0 4px 14px rgba(0,0,0,0.06); --fs: 14px;
+    }
+    body.dark {
+      --primary-light: #1e3a5f; --bg: #0b1220; --card: #141f33; --text: #f1f5f9;
+      --muted: #94a3b8; --border: #26354d; --shadow: 0 4px 16px rgba(0,0,0,0.35);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; scrollbar-width: none; }
+    *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    html, body { margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden; background: var(--bg); color: var(--text); font-size: var(--fs); }
+    body { display: flex; justify-content: center; min-height: 100vh; min-height: 100dvh; }
+    .app-shell { width: 100%; max-width: 480px; background: var(--bg); min-height: 100vh; min-height: 100dvh; position: relative; padding: 12px 0 calc(84px + env(safe-area-inset-bottom, 0px)); overflow-x: hidden; }
+
+    .fb-hero { background: var(--card); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; margin: 0 12px; }
+    .fb-cover { height: 140px; background: linear-gradient(135deg, #0052cc, #0088ff) center/cover no-repeat; position: relative; }
+    .fb-logout { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.48); color: #fff; border: none; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .fb-cover-btn { position: absolute; bottom: 10px; right: 12px; background: rgba(0,0,0,0.52); color: #fff; border: none; border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .fb-body { padding: 0 16px 16px; }
+    .fb-avatar-wrap { position: relative; width: 82px; height: 82px; margin-top: -44px; z-index: 2; }
+    .fb-avatar { width: 82px; height: 82px; border-radius: 50%; border: 4px solid var(--card); background: var(--primary) center/cover no-repeat; color: #fff; font-size: 30px; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .fb-avatar-btn { position: absolute; right: -2px; bottom: -2px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--card); background: var(--primary); color: #fff; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .fb-name { font-size: 1.3em; font-weight: 800; margin-top: 8px; }
+    .fb-bal-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+    .fb-bal { font-size: 1.65em; font-weight: 800; color: var(--primary); }
+    .eye-btn { border: none; background: var(--primary-light); color: var(--primary); border-radius: 999px; width: 32px; height: 32px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .eye-btn svg, .pw-eye svg { width: 18px; height: 18px; display: block; }
+
+    .login-wrap { min-height: calc(100dvh - 24px); display: flex; flex-direction: column; justify-content: center; padding: 8px 12px; }
+    .login-box { background: var(--card); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; }
+    .login-body { padding: 0 18px 22px; display: flex; flex-direction: column; align-items: center; }
+    .login-body .field, .login-body .btn, .login-body .msg { width: 100%; }
+
+    .quick-card { background: var(--card); margin: 12px 12px; border-radius: 18px; padding: 14px 10px; box-shadow: var(--shadow); display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .qa-btn { background: transparent; border: none; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; color: var(--text); }
+    .qa-icon { width: 48px; height: 48px; border-radius: 16px; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; }
+    .qa-icon svg { width: 22px; height: 22px; display: block; }
+    .qa-icon.dep { background: #dcfce7; color: #16a34a; }
+    .qa-icon.wd { background: #fee2e2; color: #dc2626; }
+    .qa-icon.his { background: #e0e7ff; color: #4f46e5; }
+    .qa-label { font-size: 0.85em; font-weight: 700; }
+
+    .section { padding: 0 12px; }
+    .card { background: var(--card); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    .card-title { font-size: 1.05em; font-weight: 700; margin: 0 0 12px; }
+    .muted { color: var(--muted); font-size: 0.85em; }
+    .field { margin-bottom: 10px; text-align: left; }
+    .field label { display: block; font-size: 0.85em; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 1em; }
+    .pw-wrap { position: relative; display: flex; align-items: center; }
+    .pw-wrap input { padding-right: 42px; }
+    .pw-eye { position: absolute; right: 8px; border: none; background: transparent; color: var(--muted); cursor: pointer; padding: 4px; display: inline-flex; align-items: center; justify-content: center; }
+    .btn { width: 100%; padding: 12px; border-radius: 12px; border: none; font-size: 1em; font-weight: 700; cursor: pointer; background: var(--primary); color: #fff; }
+    .btn-outline { background: var(--primary-light); color: var(--primary); }
+    .btn-danger { background: var(--bad-bg); color: var(--bad); }
+    .btn-sm { width: auto; padding: 6px 12px; font-size: 0.85em; border-radius: 8px; }
+    .row { display: flex; gap: 8px; }
+    .row > * { flex: 1; min-width: 0; }
+
+    .tx-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 10px; }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .tx-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .tx-icon svg { width: 20px; height: 20px; display: block; }
+    .tx-icon.in { background: var(--ok-bg); color: var(--ok); }
+    .tx-icon.out { background: var(--bad-bg); color: var(--bad); }
+    .tx-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-sub { font-size: 0.82em; color: var(--muted); }
+    .tx-amt { font-weight: 700; flex-shrink: 0; }
+    .ok { color: var(--ok); } .bad { color: var(--bad); }
+
+    .user-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    .user-row:last-child { border-bottom: none; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.78em; font-weight: 600; background: var(--border); }
+    .badge.active { background: var(--ok-bg); color: var(--ok); }
+    .badge.locked { background: var(--bad-bg); color: var(--bad); }
+
+    .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); gap: 10px; }
+    .setting-col { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .setting-col:last-child { border-bottom: none; }
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .seg button { padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 700; cursor: pointer; }
+    .seg button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .about-banner { text-align: center; padding: 16px; border-radius: 14px; background: linear-gradient(135deg, rgba(0,82,204,0.14), rgba(0,136,255,0.06)); border: 1px solid var(--border); }
+    .ver-pill { display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 999px; background: var(--primary); color: #fff; font-weight: 800; font-size: 0.85em; letter-spacing: 0.5px; }
+    .contact-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    .contact-item:last-child { border-bottom: none; }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 20; }
+    .nav-item { background: transparent; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.78em; font-weight: 600; cursor: pointer; flex: 1; }
+    .nav-item.active { color: var(--primary); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal { background: var(--card); color: var(--text); width: 100%; max-width: 390px; border-radius: 20px; padding: 20px; text-align: center; max-height: 92vh; max-height: 92dvh; overflow-y: auto; }
+    .pin-input { font-size: 24px; letter-spacing: 10px; text-align: center; font-weight: 800; }
+    .slip-box { background: var(--bg); border: 1px dashed var(--muted); border-radius: 14px; padding: 14px; text-align: left; margin: 10px 0; }
+    .slip-row { display: flex; justify-content: space-between; margin: 6px 0; gap: 8px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .mini-stat { background: var(--card); padding: 10px; border-radius: 12px; text-align: center; box-shadow: var(--shadow); }
+    .mini-stat .num { font-size: 1.15em; font-weight: 800; color: var(--primary); }
+    .hidden { display: none !important; }
+    .msg { font-size: 0.9em; margin-top: 8px; font-weight: 600; min-height: 1.2em; overflow-wrap: anywhere; }
+
+    /* Responsive layout corrections: keeps the original UI and behavior intact. */
+    html { min-width: 320px; }
+    body { min-width: 320px; }
+    button, input, select { font: inherit; }
+    button { touch-action: manipulation; }
+    input, select, button { min-height: 42px; }
+    .btn-sm, .fb-logout, .fb-cover-btn, .pw-eye, .eye-btn,
+    .fb-avatar-btn, .nav-item, .qa-btn { min-height: 0; }
+    .app-shell { width: min(100%, 480px); margin: 0 auto; }
+    .fb-hero, .quick-card, .section { width: calc(100% - 24px); }
+    .fb-hero, .quick-card { margin-left: 12px; margin-right: 12px; }
+    .section { margin-left: 12px; margin-right: 12px; padding-left: 0; padding-right: 0; }
+    .section .card, .section .stats-grid { width: 100%; }
+    .fb-body, .login-body, .card, .modal { min-width: 0; }
+    .fb-bal-row, .row, .user-row, .setting-row, .contact-item, .slip-row { min-width: 0; }
+    .row > *, .setting-row > *, .contact-item > *, .slip-row > * { min-width: 0; }
+    .tx-left { flex: 1 1 auto; min-width: 0; }
+    .tx-left > div:last-child { min-width: 0; overflow: hidden; }
+    .tx-title, .tx-sub { max-width: 100%; overflow-wrap: anywhere; }
+    .tx-sub { white-space: normal; }
+    .tx-amt { text-align: right; white-space: nowrap; }
+    .slip-row span:last-child { text-align: right; overflow-wrap: anywhere; }
+    .modal-backdrop { overflow-y: auto; align-items: flex-start; padding-top: max(16px, env(safe-area-inset-top, 0px)); padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+    .modal { margin: auto 0; }
+    .bottom-nav { width: min(100%, 480px); left: 50%; }
+    .nav-item { min-width: 0; padding: 2px 4px; }
+    .nav-item span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .qa-label { text-align: center; overflow-wrap: anywhere; }
+    .fb-name, .fb-bal { overflow-wrap: anywhere; }
+
+    @media (max-width: 380px) {
+      .app-shell { padding-top: 8px; }
+      .fb-hero, .quick-card, .section { width: calc(100% - 16px); margin-left: 8px; margin-right: 8px; }
+      .section { padding-left: 0; padding-right: 0; }
+      .fb-body { padding-left: 12px; padding-right: 12px; }
+      .login-wrap { padding-left: 8px; padding-right: 8px; }
+      .login-body { padding-left: 14px; padding-right: 14px; }
+      .card { padding: 12px; }
+      .quick-card { gap: 4px; padding-left: 6px; padding-right: 6px; }
+      .qa-icon { width: 42px; height: 42px; border-radius: 13px; }
+      .row { flex-direction: column; gap: 0; }
+      .row > * { width: 100%; }
+      .fb-bal { font-size: 1.4em; }
+      .stats-grid { gap: 5px; }
+      .mini-stat { padding: 8px 4px; }
+      .modal { padding: 16px; }
+    }
+
+    @media (min-width: 481px) {
+      body { background: #e9eef5; }
+      body.dark { background: #070d17; }
+      .app-shell { box-shadow: 0 0 28px rgba(15, 23, 42, 0.08); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <input id="coverPicker" type="file" accept="image/*" class="hidden" onchange="handleMediaPick(event,'cover')" />
+    <input id="avatarPicker" type="file" accept="image/*" class="hidden" onchange="handleMediaPick(event,'avatar')" />
+
+    <div id="loginCard" class="login-wrap">
+      <div class="login-box">
+        <div id="loginCover" class="fb-cover"></div>
+        <div class="login-body">
+          <div class="fb-avatar-wrap"><div id="loginAvatar" class="fb-avatar">A</div></div>
+          <div class="fb-name" style="margin-bottom:2px;">AMEN</div>
+          <div class="muted" style="margin-bottom:14px;">Wallet</div>
+          <div class="field"><label data-i18n="username"></label><input id="loginUser" data-ph="username" /></div>
+          <div class="field"><label data-i18n="password"></label><div class="pw-wrap"><input id="loginPass" type="password" data-ph="password" /><button type="button" class="pw-eye" onclick="toggleInputEye(this)"></button></div></div>
+          <button class="btn" onclick="login()" data-i18n="login"></button>
+          <div id="loginMsg" class="msg bad" style="text-align:center;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="adminCard" class="hidden">
+      <div class="fb-hero">
+        <div id="adminCover" class="fb-cover">
+          <button class="fb-logout" onclick="logout()" data-i18n="logout"></button>
+          <button class="fb-cover-btn" onclick="pickMedia('cover')">📷</button>
+        </div>
+        <div class="fb-body">
+          <div class="fb-avatar-wrap">
+            <div id="adminAvatar" class="fb-avatar">A</div>
+            <button class="fb-avatar-btn" onclick="pickMedia('avatar')">📷</button>
+          </div>
+          <div id="adminName" class="fb-name"></div>
+          <div class="fb-bal-row">
+            <div class="fb-bal"><span id="statBalance">0</span> <span data-i18n="currency"></span></div>
+            <button class="eye-btn bal-eye" onclick="toggleHideBalance()"></button>
+            <button class="btn btn-outline btn-sm" onclick="openAdminBalModal()" data-i18n="editBal"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-card">
+        <button class="qa-btn" onclick="openMemberFlow('deposit')"><div class="qa-icon dep" data-ico="deposit"></div><div class="qa-label" data-i18n="deposit"></div></button>
+        <button class="qa-btn" onclick="openMemberFlow('withdraw')"><div class="qa-icon wd" data-ico="withdraw"></div><div class="qa-label" data-i18n="withdraw"></div></button>
+        <button class="qa-btn" onclick="switchAdminTab('history')"><div class="qa-icon his" data-ico="history"></div><div class="qa-label" data-i18n="history"></div></button>
+      </div>
+
+      <div class="section">
+        <div class="stats-grid">
+          <div class="mini-stat"><div class="muted" data-i18n="members"></div><div id="statUsers" class="num">0</div></div>
+          <div class="mini-stat"><div class="muted" data-i18n="history"></div><div id="statTx" class="num">0</div></div>
+          <div class="mini-stat" onclick="exportCSV()" style="cursor:pointer;"><div class="muted" data-i18n="export"></div><div class="num" style="font-size:0.9em;">CSV</div></div>
+        </div>
+        <div id="adminTabHome" class="card">
+          <div class="card-title" data-i18n="createAccount"></div>
+          <div class="row"><div class="field"><input id="newName" data-ph="displayName" /></div><div class="field"><input id="newUser" data-ph="username" /></div></div>
+          <div class="row"><div class="field"><input id="newPass" data-ph="password" /></div><div class="field"><input id="newPin" data-ph="pin" /></div></div>
+          <div class="row"><div class="field"><input id="newBal" type="number" data-ph="amount" /></div><div class="field"></div></div>
+          <button class="btn btn-outline" onclick="createMember()" data-i18n="create"></button>
+          <div id="createMsg" class="msg bad"></div>
+        </div>
+        <div id="adminTabUsers" class="card hidden"><div class="card-title" data-i18n="members"></div><div id="usersList"></div></div>
+        <div id="adminTabHistory" class="card hidden"><div class="card-title" data-i18n="history"></div><div id="adminTxList"></div></div>
+        <div id="adminTabSetting" class="hidden"></div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="nav-item active" onclick="switchAdminTab('home', this)"><span>🏠</span><span data-i18n="home"></span></button>
+        <button class="nav-item" onclick="switchAdminTab('users', this)"><span>👥</span><span data-i18n="members"></span></button>
+        <button class="nav-item" onclick="switchAdminTab('setting', this)"><span>⚙️</span><span data-i18n="setting"></span></button>
+      </div>
+    </div>
+
+    <div id="memberCard" class="hidden">
+      <div class="fb-hero">
+        <div id="memberCover" class="fb-cover">
+          <button class="fb-logout" onclick="logout()" data-i18n="logout"></button>
+          <button class="fb-cover-btn" onclick="pickMedia('cover')">📷</button>
+        </div>
+        <div class="fb-body">
+          <div class="fb-avatar-wrap">
+            <div id="mAvatar" class="fb-avatar">M</div>
+            <button class="fb-avatar-btn" onclick="pickMedia('avatar')">📷</button>
+          </div>
+          <div id="mWelcome" class="fb-name"></div>
+          <div class="fb-bal-row">
+            <div class="fb-bal"><span id="mBalance">0</span> <span data-i18n="currency"></span></div>
+            <button class="eye-btn bal-eye" onclick="toggleHideBalance()"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-card">
+        <button class="qa-btn" onclick="openMemberFlow('deposit')"><div class="qa-icon dep" data-ico="deposit"></div><div class="qa-label" data-i18n="deposit"></div></button>
+        <button class="qa-btn" onclick="openMemberFlow('withdraw')"><div class="qa-icon wd" data-ico="withdraw"></div><div class="qa-label" data-i18n="withdraw"></div></button>
+        <button class="qa-btn" onclick="scrollToMemberHistory()"><div class="qa-icon his" data-ico="history"></div><div class="qa-label" data-i18n="history"></div></button>
+      </div>
+
+      <div class="section">
+        <div id="memberHistoryCard" class="card"><div class="card-title" data-i18n="history"></div><div id="mTxList"></div></div>
+        <div id="memberTabMembers" class="card hidden"><div class="card-title" data-i18n="members"></div><div id="mMembersList"></div></div>
+        <div id="memberTabSetting" class="hidden"></div>
+      </div>
+
+      <div class="bottom-nav">
+        <button class="nav-item active" onclick="switchMemberTab('home', this)"><span>🏠</span><span data-i18n="home"></span></button>
+        <button class="nav-item" onclick="switchMemberTab('members', this)"><span>👥</span><span data-i18n="members"></span></button>
+        <button class="nav-item" onclick="switchMemberTab('setting', this)"><span>⚙️</span><span data-i18n="setting"></span></button>
+      </div>
+    </div>
+
+    <div id="settingTemplate" class="hidden">
+      <div class="card">
+        <div class="card-title" data-i18n="setting"></div>
+
+        <div class="setting-col">
+          <span data-i18n="language"></span>
+          <div class="seg">
+            <button data-lang="en" onclick="setLang('en')">English</button>
+            <button data-lang="th" onclick="setLang('th')">ไทย</button>
+            <button data-lang="zh" onclick="setLang('zh')">中文</button>
+          </div>
+        </div>
+
+        <div class="setting-col">
+          <span data-i18n="fontSize"></span>
+          <div class="seg">
+            <button data-fs="13" onclick="setFontSize(13)" data-i18n="sizeS"></button>
+            <button data-fs="15" onclick="setFontSize(15)" data-i18n="sizeM"></button>
+            <button data-fs="17" onclick="setFontSize(17)" data-i18n="sizeL"></button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <span data-i18n="theme"></span>
+          <button class="btn btn-outline btn-sm" onclick="toggleTheme()" id="themeBtn"></button>
+        </div>
+
+        <div class="setting-col">
+          <span data-i18n="displayName"></span>
+          <input id="displayNameInput" data-ph="displayName" />
+          <button class="btn btn-outline btn-sm" onclick="saveDisplayName()" data-i18n="save"></button>
+          <div id="nameMsg" class="msg"></div>
+        </div>
+
+        <div class="setting-col">
+          <span data-i18n="changePassword"></span>
+          <div class="pw-wrap"><input id="oldPass" type="password" data-ph="oldPass" /><button type="button" class="pw-eye" onclick="toggleInputEye(this)"></button></div>
+          <div class="row">
+            <div class="pw-wrap"><input id="newPassInput" type="password" data-ph="newPass" /><button type="button" class="pw-eye" onclick="toggleInputEye(this)"></button></div>
+            <div class="pw-wrap"><input id="confirmPassInput" type="password" data-ph="confirmPass" /><button type="button" class="pw-eye" onclick="toggleInputEye(this)"></button></div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="changePassword()" data-i18n="save"></button>
+          <div id="passMsg" class="msg"></div>
+        </div>
+
+        <div class="setting-col">
+          <span data-i18n="changePin"></span>
+          <div class="pw-wrap"><input id="oldPin" type="password" maxlength="6" data-ph="oldPin" /><button type="button" class="pw-eye" onclick="toggleInputEye(this)"></button></div>
+          <div class="row">
+            <div class="pw-wrap"><input id="newPinInput" type="password" maxlength="6" data-ph="newPin" /><button type="button" class="pw-eye" onclick="toggleInputEye(this)"></button></div>
+            <div class="pw-wrap"><input id="confirmPinInput" type="password" maxlength="6" data-ph="confirmPin" /><button type="button" class="pw-eye" onclick="toggleInputEye(this)"></button></div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="changePin()" data-i18n="save"></button>
+          <div id="pinSetMsg" class="msg"></div>
+        </div>
+
+        <div class="setting-col">
+          <span data-i18n="contacts"></span>
+          <div id="contactsList"></div>
+          <div id="contactsAdminForm" class="hidden" style="margin-top:8px;">
+            <div class="row">
+              <input id="cName" data-ph="contactName" />
+              <input id="cPhone" data-ph="contactPhone" />
+            </div>
+            <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="addContact()" data-i18n="save"></button>
+          </div>
+        </div>
+
+        <div class="setting-col">
+          <span data-i18n="about"></span>
+          <div class="about-banner">
+            <div style="font-weight:800; font-size:1.25em; letter-spacing:1px;">AMEN</div>
+            <div class="muted" style="font-weight:600; margin-top:2px;">Wallet</div>
+            <div class="ver-pill">1.1.1.1</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="adminBalModal" class="modal-backdrop hidden">
+      <div class="modal">
+        <h3 style="margin:0 0 10px; color:var(--primary);" data-i18n="editBal"></h3>
+        <div class="field"><label data-i18n="amount"></label><input id="adminBalInput" type="number" data-ph="amount" /></div>
+        <div id="adminBalMsg" class="msg bad"></div>
+        <div class="row">
+          <button class="btn btn-outline" onclick="closeAllModals()" data-i18n="cancel"></button>
+          <button class="btn" onclick="saveAdminBalance()" data-i18n="save"></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="amountModal" class="modal-backdrop hidden">
+      <div class="modal">
+        <h3 id="flowTitle" style="margin:0 0 10px; color:var(--primary);"></h3>
+        <div class="field"><label data-i18n="members"></label><select id="flowTargetSelect"></select></div>
+        <div class="field"><label data-i18n="amount"></label><input id="flowAmount" type="number" data-ph="amount" /></div>
+        <div class="field"><label data-i18n="note"></label><input id="flowNote" data-ph="note" /></div>
+        <div id="amtMsg" class="msg bad"></div>
+        <div class="row"><button class="btn btn-outline" onclick="closeAllModals()" data-i18n="cancel"></button><button class="btn" onclick="goPinStep()" data-i18n="next"></button></div>
+      </div>
+    </div>
+
+    <div id="pinModal" class="modal-backdrop hidden">
+      <div class="modal">
+        <div id="pinSummary" class="muted" style="margin-bottom:10px;"></div>
+        <div class="field"><label data-i18n="pin"></label><div class="pw-wrap"><input id="flowPin" class="pin-input" type="password" maxlength="6" /><button type="button" class="pw-eye" onclick="toggleInputEye(this)"></button></div></div>
+        <div id="pinMsg" class="msg bad"></div>
+        <div class="row"><button class="btn btn-outline" onclick="reopenAmountModal()" data-i18n="back"></button><button class="btn" onclick="confirmFlowWithPin()" data-i18n="confirm"></button></div>
+      </div>
+    </div>
+
+    <div id="slipModal" class="modal-backdrop hidden">
+      <div class="modal">
+        <div id="slipDetails" class="slip-box"></div>
+        <div class="row"><button class="btn btn-outline btn-sm" onclick="downloadCurrentSlip()" data-i18n="save"></button><button class="btn btn-sm" onclick="closeAllModals()" data-i18n="done"></button></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const KEY = "amen_wallet_v3";
+    const PREF_KEY = "amen_wallet_pref_v3";
+    const ADMIN_AUTH = { username: "admin", name: "Admin", password: "135790", pin: "135790", balance: 0, cover: "", avatar: "" };
+
+    const EYE_OPEN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const EYE_CLOSED = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+    const ICO_DEPOSIT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>`;
+    const ICO_WITHDRAW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 20h14"/></svg>`;
+    const ICO_HISTORY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg>`;
+
+    const I18N = {
+      en: {
+        admin: "Admin", currency: "Ks", editBal: "Set Balance",
+        username: "Username", displayName: "Name", member: "Member", password: "Password", pin: "PIN", login: "Login", logout: "Logout",
+        deposit: "Deposit", withdraw: "Withdraw", history: "History", home: "Home", members: "Members", setting: "Settings",
+        export: "Export", createAccount: "Create Account", create: "Create",
+        language: "Language", fontSize: "Font Size", sizeS: "S", sizeM: "M", sizeL: "L",
+        theme: "Day / Night", day: "Day", night: "Night",
+        changePassword: "Change Password", changePin: "Change PIN", contacts: "Contacts", about: "About",
+        contactName: "Name", contactPhone: "Phone", del: "Delete",
+        save: "Save", close: "Close", cancel: "Cancel", next: "Next", back: "Back", confirm: "Confirm", done: "Done",
+        amount: "Amount", note: "Note",
+        oldPass: "Old Password", newPass: "New Password", confirmPass: "Confirm New",
+        oldPin: "Old PIN", newPin: "New PIN", confirmPin: "Confirm New",
+        lock: "Lock", unlock: "Unlock", active: "Active", locked: "Locked", id: "ID", from: "From", to: "To", time: "Time", slip: "Slip",
+        ok: "Saved", err: "Error", mismatch: "Does not match", loginFail: "Login failed",
+        insufficient: "Insufficient balance", invalidAmt: "Invalid amount", invalidPin: "Invalid PIN", noMembers: "No members available"
+      },
+      th: {
+        admin: "แอดมิน", currency: "Ks", editBal: "ตั้งยอดเงิน",
+        username: "ชื่อผู้ใช้", displayName: "ชื่อ", member: "สมาชิก", password: "รหัสผ่าน", pin: "PIN", login: "เข้าสู่ระบบ", logout: "ออกจากระบบ",
+        deposit: "ฝากเงิน", withdraw: "ถอนเงิน", history: "ประวัติ", home: "หน้าหลัก", members: "สมาชิก", setting: "ตั้งค่า",
+        export: "ส่งออก", createAccount: "สร้างบัญชี", create: "สร้าง",
+        language: "ภาษา", fontSize: "ขนาดตัวอักษร", sizeS: "เล็ก", sizeM: "กลาง", sizeL: "ใหญ่",
+        theme: "กลางวัน / กลางคืน", day: "กลางวัน", night: "กลางคืน",
+        changePassword: "เปลี่ยนรหัสผ่าน", changePin: "เปลี่ยน PIN", contacts: "ผู้ติดต่อ", about: "เกี่ยวกับ",
+        contactName: "ชื่อ", contactPhone: "เบอร์โทร", del: "ลบ",
+        save: "บันทึก", close: "ปิด", cancel: "ยกเลิก", next: "ถัดไป", back: "กลับ", confirm: "ยืนยัน", done: "เสร็จสิ้น",
+        amount: "จำนวนเงิน", note: "หมายเหตุ",
+        oldPass: "รหัสผ่านเดิม", newPass: "รหัสผ่านใหม่", confirmPass: "ยืนยันรหัสใหม่",
+        oldPin: "PIN เดิม", newPin: "PIN ใหม่", confirmPin: "ยืนยัน PIN ใหม่",
+        lock: "ล็อก", unlock: "ปลดล็อก", active: "ใช้งาน", locked: "ล็อกอยู่", id: "ID", from: "จาก", to: "ถึง", time: "เวลา", slip: "สลิป",
+        ok: "บันทึกแล้ว", err: "ผิดพลาด", mismatch: "รหัสใหม่ไม่ตรงกัน", loginFail: "เข้าสู่ระบบไม่สำเร็จ",
+        insufficient: "ยอดเงินไม่พอ", invalidAmt: "จำนวนเงินไม่ถูกต้อง", invalidPin: "PIN ไม่ถูกต้อง", noMembers: "ไม่มีสมาชิก"
+      },
+      zh: {
+        admin: "管理员", currency: "Ks", editBal: "设置余额",
+        username: "用户名", displayName: "姓名", member: "成员", password: "密码", pin: "PIN码", login: "登录", logout: "退出",
+        deposit: "存款", withdraw: "取款", history: "记录", home: "首页", members: "成员", setting: "设置",
+        export: "导出", createAccount: "创建账户", create: "创建",
+        language: "语言", fontSize: "字体大小", sizeS: "小", sizeM: "中", sizeL: "大",
+        theme: "日间 / 夜间", day: "日间", night: "夜间",
+        changePassword: "修改密码", changePin: "修改PIN", contacts: "联系人", about: "关于",
+        contactName: "姓名", contactPhone: "电话", del: "删除",
+        save: "保存", close: "关闭", cancel: "取消", next: "下一步", back: "返回", confirm: "确认", done: "完成",
+        amount: "金额", note: "备注",
+        oldPass: "旧密码", newPass: "新密码", confirmPass: "确认新密码",
+        oldPin: "旧PIN", newPin: "新PIN", confirmPin: "确认新PIN",
+        lock: "锁定", unlock: "解锁", active: "正常", locked: "已锁定", id: "编号", from: "付款方", to: "收款方", time: "时间", slip: "回单",
+        ok: "已保存", err: "错误", mismatch: "两次输入不一致", loginFail: "登录失败",
+        insufficient: "余额不足", invalidAmt: "金额无效", invalidPin: "PIN错误", noMembers: "暂无成员"
+      }
+    };
+
+    let currentUser = null, lastSlipData = null, hideBalance = false;
+    let pendingFlow = { mode: "deposit", targetUser: "", amount: 0, note: "" };
+    let pref = JSON.parse(localStorage.getItem(PREF_KEY) || '{"lang":"en","fontSize":14,"dark":false}');
+    if (!I18N[pref.lang]) pref.lang = "en";
+
+    function tr(k) { return (I18N[pref.lang] || I18N.en)[k] || k; }
+    function savePref() { localStorage.setItem(PREF_KEY, JSON.stringify(pref)); }
+
+    function displayNameFor(username, state = loadState()) {
+      if (!username) return "";
+      if (username === state.adminAuth.username) return state.adminAuth.name || tr("admin");
+      const member = state.users.find(u => u.username === username);
+      return member?.name || tr("member");
+    }
+
+    function syncIcons() {
+      document.querySelectorAll("[data-ico='deposit']").forEach(el => el.innerHTML = ICO_DEPOSIT);
+      document.querySelectorAll("[data-ico='withdraw']").forEach(el => el.innerHTML = ICO_WITHDRAW);
+      document.querySelectorAll("[data-ico='history']").forEach(el => el.innerHTML = ICO_HISTORY);
+      document.querySelectorAll(".bal-eye").forEach(btn => btn.innerHTML = hideBalance ? EYE_CLOSED : EYE_OPEN);
+      document.querySelectorAll(".pw-eye").forEach(btn => {
+        const inp = btn.previousElementSibling;
+        if (inp) btn.innerHTML = inp.type === "password" ? EYE_CLOSED : EYE_OPEN;
+      });
+    }
+
+    function toggleInputEye(btn) {
+      const inp = btn.previousElementSibling;
+      if (!inp) return;
+      inp.type = inp.type === "password" ? "text" : "password";
+      btn.innerHTML = inp.type === "password" ? EYE_CLOSED : EYE_OPEN;
+    }
+
+    function applyMedia(coverEl, avatarEl, data, fallbackChar) {
+      if (!coverEl || !avatarEl) return;
+      coverEl.style.backgroundImage = data?.cover ? `url(${data.cover})` : "";
+      if (data?.avatar) {
+        avatarEl.style.backgroundImage = `url(${data.avatar})`;
+        avatarEl.textContent = "";
+      } else {
+        avatarEl.style.backgroundImage = "";
+        avatarEl.textContent = fallbackChar;
+      }
+    }
+
+    function pickMedia(kind) { document.getElementById(kind === "cover" ? "coverPicker" : "avatarPicker").click(); }
+
+    function handleMediaPick(e, kind) {
+      const file = e.target.files?.[0]; e.target.value = "";
+      if (!file || !currentUser) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const s = loadState();
+        if (currentUser.role === "admin") s.adminAuth[kind] = reader.result;
+        else { const m = s.users.find(x => x.username === currentUser.username); if (m) m[kind] = reader.result; }
+        saveState(s); refreshCurrentView();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyPref() {
+      document.documentElement.lang = pref.lang;
+      document.title = "AMEN Wallet";
+      document.body.classList.toggle("dark", !!pref.dark);
+      document.documentElement.style.setProperty("--fs", pref.fontSize + "px");
+      document.body.style.fontSize = pref.fontSize + "px";
+      document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = tr(el.dataset.i18n); });
+      document.querySelectorAll("[data-ph]").forEach(el => { el.placeholder = tr(el.dataset.ph); });
+      document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("active", b.dataset.lang === pref.lang));
+      document.querySelectorAll("[data-fs]").forEach(b => b.classList.toggle("active", Number(b.dataset.fs) === Number(pref.fontSize)));
+      document.querySelectorAll("#themeBtn").forEach(tb => { tb.textContent = pref.dark ? tr("night") : tr("day"); });
+      const s = loadState();
+      applyMedia(document.getElementById("loginCover"), document.getElementById("loginAvatar"), s.adminAuth, "A");
+      syncIcons();
+      refreshCurrentView();
+    }
+
+    function mountSetting(containerId) {
+      const box = document.getElementById("settingTemplate"), target = document.getElementById(containerId);
+      if (!box || !target) return;
+      target.innerHTML = box.innerHTML;
+      const s = loadState();
+      const nameInput = target.querySelector("#displayNameInput");
+      if (nameInput) nameInput.value = currentUser?.role === "admin" ? (s.adminAuth.name || tr("admin")) : (s.users.find(u => u.username === currentUser?.username)?.name || "");
+      renderContacts(); applyPref();
+    }
+
+    function saveDisplayName() {
+      if (!currentUser) return;
+      const scope = currentUser.role === "admin" ? "#adminTabSetting" : "#memberTabSetting";
+      const input = document.querySelector(`${scope} #displayNameInput`);
+      const msg = document.querySelector(`${scope} #nameMsg`);
+      const name = input?.value.trim() || "";
+      if (!name) { if (msg) { msg.className = "msg bad"; msg.textContent = tr("err"); } return; }
+      const s = loadState();
+      if (currentUser.role === "admin") s.adminAuth.name = name;
+      else {
+        const member = s.users.find(u => u.username === currentUser.username);
+        if (!member) return;
+        member.name = name;
+      }
+      saveState(s);
+      if (msg) { msg.className = "msg ok"; msg.textContent = tr("ok"); }
+      refreshCurrentView();
+    }
+
+    function setLang(l) { pref.lang = l; savePref(); applyPref(); }
+    function setFontSize(s) { pref.fontSize = s; savePref(); applyPref(); }
+    function toggleTheme() { pref.dark = !pref.dark; savePref(); applyPref(); }
+
+    function nowStr() { const d = new Date(); return d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+    function loadState() {
+      const d = JSON.parse(localStorage.getItem(KEY) || '{"users":[],"tx":[],"contacts":[],"adminAuth":null}');
+      if (!d.adminAuth) d.adminAuth = { ...ADMIN_AUTH };
+      if (d.adminAuth.pin === "change_pin") d.adminAuth.pin = "135790";
+      if (!Array.isArray(d.contacts)) d.contacts = [];
+      if (typeof d.adminAuth.balance !== "number") d.adminAuth.balance = 0;
+      return d;
+    }
+    function saveState(s) { localStorage.setItem(KEY, JSON.stringify(s)); }
+    function toggleHideBalance() { hideBalance = !hideBalance; syncIcons(); refreshCurrentView(); }
+
+    function openAdminBalModal() {
+      if (!currentUser || currentUser.role !== "admin") return;
+      const s = loadState();
+      document.getElementById("adminBalInput").value = s.adminAuth.balance;
+      document.getElementById("adminBalMsg").textContent = "";
+      document.getElementById("adminBalModal").classList.remove("hidden");
+      document.getElementById("adminBalInput").focus();
+    }
+
+    function saveAdminBalance() {
+      if (!currentUser || currentUser.role !== "admin") return;
+      const val = Number(document.getElementById("adminBalInput").value);
+      if (Number.isNaN(val) || val < 0) return (document.getElementById("adminBalMsg").textContent = tr("invalidAmt"));
+      const s = loadState(); s.adminAuth.balance = val; saveState(s); renderAdmin(); closeAllModals();
+    }
+
+    function login() {
+      const u = document.getElementById("loginUser").value.trim().toLowerCase();
+      const p = document.getElementById("loginPass").value;
+      const msg = document.getElementById("loginMsg"); msg.textContent = "";
+      const s = loadState();
+      if (u === s.adminAuth.username && p === s.adminAuth.password) {
+        currentUser = { role: "admin", username: s.adminAuth.username };
+        showView("adminCard"); mountSetting("adminTabSetting"); return renderAdmin();
+      }
+      const member = s.users.find(x => x.username === u && x.password === p);
+      if (!member) return (msg.textContent = tr("loginFail"));
+      if (member.status === "locked") return (msg.textContent = tr("locked"));
+      currentUser = { role: "member", username: member.username };
+      showView("memberCard"); mountSetting("memberTabSetting"); renderMember();
+    }
+
+    function showView(id) { closeAllModals(); ["loginCard", "adminCard", "memberCard"].forEach(v => document.getElementById(v).classList.toggle("hidden", v !== id)); }
+    function logout() { currentUser = null; showView("loginCard"); }
+
+    function switchAdminTab(tab, btn) {
+      ["home", "users", "history", "setting"].forEach(t => document.getElementById("adminTab" + t[0].toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab));
+      if (tab === "setting") mountSetting("adminTabSetting");
+      document.querySelectorAll("#adminCard .nav-item").forEach((el, i) => el.classList.toggle("active", btn ? el === btn : (tab === "setting" && i === 2)));
+    }
+
+    function switchMemberTab(tab, btn) {
+      document.getElementById("memberHistoryCard").classList.toggle("hidden", tab !== "home");
+      document.getElementById("memberTabMembers").classList.toggle("hidden", tab !== "members");
+      document.getElementById("memberTabSetting").classList.toggle("hidden", tab !== "setting");
+      if (tab === "members") renderMemberList();
+      if (tab === "setting") mountSetting("memberTabSetting");
+      document.querySelectorAll("#memberCard .nav-item").forEach((el, i) => el.classList.toggle("active", btn ? el === btn : (tab === "home" && i === 0)));
+    }
+
+    function scrollToMemberHistory() { switchMemberTab("home", document.querySelector("#memberCard .nav-item")); document.getElementById("memberHistoryCard").scrollIntoView({ behavior: "smooth" }); }
+    function closeAllModals() { ["adminBalModal", "amountModal", "pinModal", "slipModal"].forEach(id => document.getElementById(id).classList.add("hidden")); }
+
+    function changePassword() {
+      const scope = currentUser.role === "admin" ? "#adminTabSetting" : "#memberTabSetting";
+      const o = document.querySelector(`${scope} #oldPass`)?.value || "";
+      const n = document.querySelector(`${scope} #newPassInput`)?.value.trim() || "";
+      const c = document.querySelector(`${scope} #confirmPassInput`)?.value.trim() || "";
+      const msg = document.querySelector(`${scope} #passMsg`), s = loadState();
+      if (!n || !c) return (msg.className = "msg bad", msg.textContent = tr("err"));
+      if (n !== c) return (msg.className = "msg bad", msg.textContent = tr("mismatch"));
+      if (currentUser.role === "admin") { if (o !== s.adminAuth.password) return (msg.className = "msg bad", msg.textContent = tr("err")); s.adminAuth.password = n; }
+      else { const m = s.users.find(x => x.username === currentUser.username); if (!m || o !== m.password) return (msg.className = "msg bad", msg.textContent = tr("err")); m.password = n; }
+      saveState(s); msg.className = "msg ok"; msg.textContent = tr("ok");
+    }
+
+    function changePin() {
+      const scope = currentUser.role === "admin" ? "#adminTabSetting" : "#memberTabSetting";
+      const o = document.querySelector(`${scope} #oldPin`)?.value || "";
+      const n = document.querySelector(`${scope} #newPinInput`)?.value.trim() || "";
+      const c = document.querySelector(`${scope} #confirmPinInput`)?.value.trim() || "";
+      const msg = document.querySelector(`${scope} #pinSetMsg`), s = loadState();
+      if (!n || !c) return (msg.className = "msg bad", msg.textContent = tr("err"));
+      if (n !== c) return (msg.className = "msg bad", msg.textContent = tr("mismatch"));
+      if (currentUser.role === "admin") { if (o !== s.adminAuth.pin) return (msg.className = "msg bad", msg.textContent = tr("err")); s.adminAuth.pin = n; }
+      else { const m = s.users.find(x => x.username === currentUser.username); if (!m || o !== m.pin) return (msg.className = "msg bad", msg.textContent = tr("err")); m.pin = n; }
+      saveState(s); msg.className = "msg ok"; msg.textContent = tr("ok");
+    }
+
+    function addContact() {
+      if (!currentUser || currentUser.role !== "admin") return;
+      const name = document.querySelector("#adminTabSetting #cName")?.value.trim() || "";
+      const phone = document.querySelector("#adminTabSetting #cPhone")?.value.trim() || "";
+      if (!name || !phone) return;
+      const s = loadState();
+      s.contacts.push({ id: Date.now(), name, phone });
+      saveState(s);
+      document.querySelector("#adminTabSetting #cName").value = "";
+      document.querySelector("#adminTabSetting #cPhone").value = "";
+      renderContacts();
+    }
+
+    function deleteContact(id) {
+      if (!currentUser || currentUser.role !== "admin") return;
+      const s = loadState();
+      s.contacts = s.contacts.filter(c => c.id !== id);
+      saveState(s);
+      renderContacts();
+    }
+
+    function renderContacts() {
+      const s = loadState(), isAdmin = currentUser?.role === "admin";
+      document.querySelectorAll("#contactsAdminForm").forEach(f => f.classList.toggle("hidden", !isAdmin));
+      document.querySelectorAll("#contactsList").forEach(el => {
+        if (!s.contacts.length) { el.innerHTML = `<div class="muted">-</div>`; return; }
+        el.innerHTML = s.contacts.map(c => `
+          <div class="contact-item">
+            <div><div style="font-weight:700;">${c.name}</div><div class="muted">${c.phone}</div></div>
+            ${isAdmin ? `<button class="btn btn-danger btn-sm" onclick="deleteContact(${c.id})">${tr("del")}</button>` : ""}
+          </div>
+        `).join("");
+      });
+    }
+
+    function openMemberFlow(mode) {
+      if (!currentUser) return;
+      const s = loadState();
+      const candidates = currentUser.role === "admin"
+        ? s.users.map(u => u.username)
+        : [s.adminAuth.username, ...s.users.filter(u => u.username !== currentUser.username).map(u => u.username)];
+      if (!candidates.length) {
+        document.getElementById("flowTitle").textContent = mode === "deposit" ? tr("deposit") : tr("withdraw");
+        document.getElementById("flowTargetSelect").innerHTML = `<option value="">${tr("noMembers")}</option>`;
+        document.getElementById("flowAmount").value = "";
+        document.getElementById("flowNote").value = "";
+        document.getElementById("amtMsg").textContent = tr("noMembers");
+        document.getElementById("pinModal").classList.add("hidden");
+        document.getElementById("amountModal").classList.remove("hidden");
+        return;
+      }
+
+      pendingFlow = { mode, targetUser: candidates[0], amount: 0, note: "" };
+      document.getElementById("flowTitle").textContent = mode === "deposit" ? tr("deposit") : tr("withdraw");
+      document.getElementById("flowTargetSelect").innerHTML = candidates.map(u => `<option value="${u}">${displayNameFor(u, s)}</option>`).join("");
+      document.getElementById("flowAmount").value = "";
+      document.getElementById("flowNote").value = "";
+      document.getElementById("amtMsg").textContent = "";
+      document.getElementById("pinModal").classList.add("hidden");
+      document.getElementById("amountModal").classList.remove("hidden");
+      document.getElementById("flowAmount").focus();
+    }
+
+    function reopenAmountModal() {
+      document.getElementById("pinModal").classList.add("hidden");
+      document.getElementById("amountModal").classList.remove("hidden");
+    }
+
+    function goPinStep() {
+      const targetUser = document.getElementById("flowTargetSelect").value;
+      const amt = Number(document.getElementById("flowAmount").value || 0);
+      const note = document.getElementById("flowNote").value.trim();
+      const msg = document.getElementById("amtMsg"); msg.textContent = "";
+      if (!targetUser) return (msg.textContent = tr("noMembers"));
+      if (amt <= 0) return (msg.textContent = tr("invalidAmt"));
+
+      const s = loadState();
+      if (currentUser.role === "admin") {
+        if (pendingFlow.mode === "deposit" && amt > Number(s.adminAuth.balance || 0)) return (msg.textContent = tr("insufficient"));
+        const targetMember = s.users.find(u => u.username === targetUser);
+        if (pendingFlow.mode === "withdraw" && (!targetMember || amt > Number(targetMember.balance || 0))) return (msg.textContent = tr("insufficient"));
+      } else {
+        const me = s.users.find(u => u.username === currentUser.username);
+        if (pendingFlow.mode === "withdraw" && (!me || amt > Number(me.balance || 0))) return (msg.textContent = tr("insufficient"));
+        if (pendingFlow.mode === "deposit" && targetUser === s.adminAuth.username && amt > Number(me?.balance || 0)) return (msg.textContent = tr("insufficient"));
+      }
+
+      pendingFlow = { mode: pendingFlow.mode, targetUser, amount: amt, note };
+      document.getElementById("amountModal").classList.add("hidden");
+      const modeLabel = pendingFlow.mode === "deposit" ? tr("deposit") : tr("withdraw");
+      document.getElementById("pinSummary").textContent = `${modeLabel} • ${displayNameFor(targetUser, s)} • ${amt.toLocaleString()} ${tr("currency")}`;
+      document.getElementById("flowPin").value = "";
+      document.getElementById("pinMsg").textContent = "";
+      document.getElementById("pinModal").classList.remove("hidden");
+      syncIcons();
+      document.getElementById("flowPin").focus();
+    }
+
+    function confirmFlowWithPin() {
+      const pin = document.getElementById("flowPin").value.trim();
+      const s = loadState();
+      const valid = currentUser.role === "admin"
+        ? pin === s.adminAuth.pin
+        : s.users.find(u => u.username === currentUser.username)?.pin === pin;
+      if (!valid) return (document.getElementById("pinMsg").textContent = tr("invalidPin"));
+
+      const txId = "TX-" + Date.now().toString().slice(-6);
+      const time = nowStr();
+      const amt = pendingFlow.amount;
+      const targetUser = pendingFlow.targetUser;
+      const note = pendingFlow.note;
+
+      if (currentUser.role === "admin") {
+        const target = s.users.find(u => u.username === targetUser);
+        if (!target) return;
+        if (pendingFlow.mode === "deposit") {
+          if (amt > Number(s.adminAuth.balance || 0)) return (document.getElementById("pinMsg").textContent = tr("insufficient"));
+          s.adminAuth.balance -= amt;
+          target.balance += amt;
+          s.tx.unshift({ id: txId, time, user: target.username, counter: s.adminAuth.username, type: "deposit", delta: amt, note });
+          lastSlipData = { txId, time, type: tr("deposit"), from: s.adminAuth.username, to: target.username, amount: amt, note };
+        } else {
+          if (amt > Number(target.balance || 0)) return (document.getElementById("pinMsg").textContent = tr("insufficient"));
+          target.balance -= amt;
+          s.adminAuth.balance += amt;
+          s.tx.unshift({ id: txId, time, user: target.username, counter: s.adminAuth.username, type: "withdraw", delta: -amt, note });
+          lastSlipData = { txId, time, type: tr("withdraw"), from: target.username, to: s.adminAuth.username, amount: amt, note };
+        }
+      } else {
+        const me = s.users.find(u => u.username === currentUser.username);
+        if (!me) return;
+        if (pendingFlow.mode === "deposit") {
+          if (targetUser === s.adminAuth.username) {
+            if (amt > Number(me.balance || 0)) return (document.getElementById("pinMsg").textContent = tr("insufficient"));
+            me.balance -= amt;
+            s.adminAuth.balance += amt;
+            s.tx.unshift({ id: txId, time, user: me.username, counter: s.adminAuth.username, type: "withdraw", delta: -amt, note });
+            lastSlipData = { txId, time, type: tr("deposit"), from: me.username, to: s.adminAuth.username, amount: amt, note };
+          } else {
+            const target = s.users.find(u => u.username === targetUser);
+            if (!target) return;
+            target.balance += amt;
+            s.tx.unshift({ id: txId, time, user: target.username, counter: me.username, type: "deposit", delta: amt, note });
+            lastSlipData = { txId, time, type: tr("deposit"), from: me.username, to: target.username, amount: amt, note };
+          }
+        } else {
+          if (amt > Number(me.balance || 0)) return (document.getElementById("pinMsg").textContent = tr("insufficient"));
+          me.balance -= amt;
+          if (targetUser === s.adminAuth.username) s.adminAuth.balance += amt;
+          else { const target = s.users.find(u => u.username === targetUser); if (target) target.balance += amt; }
+          s.tx.unshift({ id: txId, time, user: me.username, counter: targetUser, type: "withdraw", delta: -amt, note });
+          lastSlipData = { txId, time, type: tr("withdraw"), from: me.username, to: targetUser, amount: amt, note };
+        }
+      }
+
+      saveState(s);
+      refreshCurrentView();
+      document.getElementById("pinModal").classList.add("hidden");
+      showSlipAndAutoSave(lastSlipData);
+    }
+
+    function showSlipAndAutoSave(d) {
+      const s = loadState();
+      document.getElementById("slipDetails").innerHTML = [
+        [tr("id"), d.txId],
+        [tr("from"), displayNameFor(d.from, s)],
+        [tr("to"), displayNameFor(d.to, s)],
+        [tr("amount"), `${d.amount.toLocaleString()} ${tr("currency")}`],
+        [tr("note"), d.note || "-"],
+        [tr("time"), d.time]
+      ].map(([k, v]) => `<div class="slip-row"><span>${k}</span><span>${v}</span></div>`).join("");
+      document.getElementById("slipModal").classList.remove("hidden");
+    }
+
+    function downloadCurrentSlip() {
+      if (!lastSlipData) return; const d = lastSlipData, c = document.createElement("canvas"); c.width = 600; c.height = 680;
+      const ctx = c.getContext("2d"); ctx.fillStyle = "#0052cc"; ctx.fillRect(0, 0, 600, 110);
+      ctx.fillStyle = "#fff"; ctx.font = "bold 32px sans-serif"; ctx.fillText(tr("slip"), 36, 68);
+      ctx.fillStyle = "#fff"; ctx.fillRect(30, 130, 540, 500);
+      const s = loadState();
+      [[tr("id"), d.txId], [tr("from"), displayNameFor(d.from, s)], [tr("to"), displayNameFor(d.to, s)], [tr("amount"), `${d.amount.toLocaleString()} ${tr("currency")}`], [tr("note"), d.note || "-"], [tr("time"), d.time]].forEach(([k, v], i) => {
+        ctx.fillStyle = "#64748b"; ctx.font = "22px sans-serif"; ctx.fillText(k, 56, 195 + i * 72);
+        ctx.fillStyle = "#0f172a"; ctx.font = "bold 24px sans-serif"; ctx.fillText(String(v), 200, 195 + i * 72);
+      });
+      const a = document.createElement("a"); a.download = `${d.txId}.png`; a.href = c.toDataURL("image/png"); a.click();
+    }
+
+    function createMember() {
+      const name = document.getElementById("newName").value.trim(), u = document.getElementById("newUser").value.trim().toLowerCase(), p = document.getElementById("newPass").value.trim(), pin = document.getElementById("newPin").value.trim(), bal = Number(document.getElementById("newBal").value || 0);
+      const msg = document.getElementById("createMsg"); msg.textContent = "";
+      const s = loadState();
+      if (!name || !u || !p || !pin || u === s.adminAuth.username || s.users.some(x => x.username === u)) { msg.textContent = tr("err"); return; }
+      if (bal < 0) { msg.textContent = tr("invalidAmt"); return; }
+      if (bal > Number(s.adminAuth.balance || 0)) { msg.textContent = tr("insufficient"); return; }
+      if (bal) s.adminAuth.balance -= bal;
+      s.users.push({ username: u, name, password: p, pin, balance: bal, status: "active", cover: "", avatar: "" });
+      if (bal) s.tx.unshift({ id: "INIT-" + Date.now().toString().slice(-5), time: nowStr(), user: u, counter: s.adminAuth.username, type: "deposit", delta: bal, note: "" });
+      saveState(s); ["newName", "newUser", "newPass", "newPin", "newBal"].forEach(id => document.getElementById(id).value = ""); renderAdmin();
+    }
+
+    function toggleStatus(u) { const s = loadState(), m = s.users.find(x => x.username === u); if (!m) return; m.status = m.status === "active" ? "locked" : "active"; saveState(s); renderAdmin(); }
+
+    function exportCSV() {
+      const s = loadState();
+      const rows = [[tr("id"), tr("time"), tr("displayName"), tr("from"), tr("amount"), tr("note")], ...s.tx.map(t => [t.id, t.time, displayNameFor(t.user, s), displayNameFor(t.counter, s), t.delta, t.note])];
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv;charset=utf-8;" })); a.download = "history.csv"; a.click();
+    }
+
+    function txHtml(t, showUser) {
+      const pos = t.delta > 0, typeLabel = t.type === "deposit" ? tr("deposit") : tr("withdraw");
+      const iconCls = pos ? "in" : "out";
+      const iconSvg = pos ? ICO_DEPOSIT : ICO_WITHDRAW;
+      const s = loadState();
+      return `<div class="tx-item"><div class="tx-left"><div class="tx-icon ${iconCls}">${iconSvg}</div><div><div class="tx-title">${showUser ? `${displayNameFor(t.user, s)} • ${typeLabel}${t.note ? " (" + t.note + ")" : ""}` : (t.note || typeLabel)}</div><div class="tx-sub">${t.time} • ${displayNameFor(t.counter, s)} • ${t.id || ""}</div></div></div><div class="tx-amt ${pos ? "ok" : "bad"}">${(pos ? "+" : "") + Number(t.delta).toLocaleString() + " " + tr("currency")}</div></div>`;
+    }
+
+    function renderAdmin() {
+      const s = loadState();
+      applyMedia(document.getElementById("adminCover"), document.getElementById("adminAvatar"), s.adminAuth, "A");
+      document.getElementById("adminName").textContent = s.adminAuth.name || tr("admin");
+      document.getElementById("statUsers").textContent = s.users.length;
+      document.getElementById("statBalance").textContent = hideBalance ? "••••••" : Number(s.adminAuth.balance || 0).toLocaleString();
+      document.getElementById("statTx").textContent = s.tx.length;
+      document.getElementById("usersList").innerHTML = s.users.length
+        ? s.users.map(u => `<div class="user-row"><div><div style="font-weight:700;">${u.name || tr("member")} <span class="badge ${u.status}">${tr(u.status)}</span></div><div class="muted">${hideBalance ? "••••" : u.balance.toLocaleString()} ${tr("currency")}</div></div><button class="btn ${u.status === "active" ? "btn-danger" : "btn-outline"} btn-sm" onclick="toggleStatus('${u.username}')">${u.status === "active" ? tr("lock") : tr("unlock")}</button></div>`).join("")
+        : `<div class="muted">${tr("noMembers")}</div>`;
+      document.getElementById("adminTxList").innerHTML = s.tx.length ? s.tx.map(t => txHtml(t, true)).join("") : `<div class="muted">-</div>`;
+      renderContacts();
+    }
+
+    function renderMemberList() {
+      const s = loadState(), el = document.getElementById("mMembersList");
+      if (!el) return;
+      el.innerHTML = s.users.length ? s.users.map(u => `<div class="user-row"><span style="font-weight:700;">${u.name || tr("member")}</span><span class="badge ${u.status}">${tr(u.status)}</span></div>`).join("") : `<div class="muted">${tr("noMembers")}</div>`;
+    }
+
+    function renderMember() {
+      const s = loadState(), me = s.users.find(u => u.username === currentUser.username); if (!me) return logout();
+      applyMedia(document.getElementById("memberCover"), document.getElementById("mAvatar"), me, me.username[0].toUpperCase());
+      document.getElementById("mWelcome").textContent = me.name || tr("member");
+      document.getElementById("mBalance").textContent = hideBalance ? "••••••" : me.balance.toLocaleString();
+      const mine = s.tx.filter(t => t.user === me.username || t.counter === me.username);
+      document.getElementById("mTxList").innerHTML = mine.length ? mine.map(t => txHtml(t, false)).join("") : `<div class="muted">-</div>`;
+      renderMemberList();
+      renderContacts();
+    }
+
+    function refreshCurrentView() { if (!currentUser) return; currentUser.role === "admin" ? renderAdmin() : renderMember(); }
+    applyPref();
+  </script>
+</body>
+</html>
