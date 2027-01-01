@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AMEN — 7-Day Slot</title>
+  <link rel="icon" type="image/jpeg" href="./Profile.jpg" />
+  <link rel="apple-touch-icon" href="./Profile.jpg" />
+  <style>
+    :root {
+      --bg: #070b18;
+      --phone-bg: #0c1224;
+      --card: #131d38;
+      --card-2: #0a1020;
+      --border: #263763;
+      --text: #f1f5ff;
+      --muted: #94a3b8;
+      --gold: #fde047;
+      --amber: #f59e0b;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --red: #dc2626;
+      --header-grad: linear-gradient(135deg, #0f2557 0%, #163a8a 60%, #1d4ed8 100%);
+      --stage-grad: radial-gradient(circle at top, #1f336b 0%, #060a16 78%);
+      --reel-grad: linear-gradient(180deg, #04070f 0%, #16264f 50%, #04070f 100%);
+      --nav-bg: #090f20;
+      --cell-h: 74px;
+      --win-h: 222px;
+      --nav-h: 68px;
+    }
+    html[data-theme="light"] {
+      --bg: #e2e8f0;
+      --phone-bg: #f8fafc;
+      --card: #ffffff;
+      --card-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --gold: #ca8a04;
+      --amber: #d97706;
+      --header-grad: linear-gradient(135deg, #1d4ed8 0%, #2563eb 60%, #3b82f6 100%);
+      --stage-grad: radial-gradient(circle at top, #dbeafe 0%, #e2e8f0 82%);
+      --reel-grad: linear-gradient(180deg, #cbd5e1 0%, #f8fafc 50%, #cbd5e1 100%);
+      --nav-bg: #ffffff;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 1120px;
+      min-height: 100dvh;
+      background: var(--phone-bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.35);
+    }
+
+    /* App Header */
+    .app-header {
+      background: var(--header-grad);
+      padding: clamp(10px, 2vw, 14px) clamp(12px, 2.5vw, 20px);
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .header-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: clamp(38px, 6vw, 48px);
+      height: clamp(38px, 6vw, 48px);
+      border-radius: 12px;
+      object-fit: contain;
+      padding: 2px;
+      background: #ffffff;
+      border: 2px solid #fde047;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: clamp(15px, 2.2vw, 19px); font-weight: 900; letter-spacing: 0.5px; line-height: 1.15; color: #fff; }
+    .brand-sub { font-size: clamp(10px, 1.4vw, 12px); color: #dbeafe; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wallet-pill {
+      background: rgba(7, 11, 24, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 13px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .wallet-pill.pulse {
+      transform: scale(1.05);
+      box-shadow: 0 0 24px rgba(253, 224, 71, 0.9);
+    }
+    .wallet-label { font-size: 11px; color: #e2e8f0; }
+    .wallet-val { font-size: clamp(18px, 2.6vw, 24px); font-weight: 900; color: #fde047; }
+
+    /* Content Pages */
+    .content {
+      flex: 1;
+      padding: clamp(8px, 2vw, 16px) clamp(8px, 2.5vw, 20px) calc(var(--nav-h) + 20px + env(safe-area-inset-bottom)) clamp(8px, 2.5vw, 20px);
+      display: flex;
+      flex-direction: column;
+    }
+    .page { display: none; flex: 1; flex-direction: column; }
+    .page.active { display: flex; }
+
+    .game-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+    @media (min-width: 820px) {
+      .header-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .wallet-pill { min-width: 280px; }
+      .bottom-nav {
+        border-radius: 16px 16px 0 0;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: clamp(12px, 2vw, 16px);
+      margin-bottom: 10px;
+    }
+    .card-title { font-size: 14px; font-weight: 800; margin: 0 0 10px 0; }
+
+    .scroll-list {
+      max-height: 36dvh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    /* Full-width Game Stage */
+    .slot-stage {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--stage-grad);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: clamp(12px, 2.2vw, 20px) clamp(8px, 1.8vw, 16px);
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .slot-stage.win-nice { border-color: #38bdf8; box-shadow: 0 0 26px rgba(56, 189, 248, 0.35); }
+    .slot-stage.win-big { border-color: var(--amber); box-shadow: 0 0 40px rgba(245, 158, 11, 0.5); }
+    .slot-stage.win-mega {
+      border-color: var(--gold);
+      box-shadow: 0 0 56px rgba(253, 224, 71, 0.75);
+      animation: stageShake 0.45s ease;
+    }
+    @keyframes stageShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-5px, 2px); }
+      50% { transform: translate(5px, -2px); }
+      75% { transform: translate(-3px, -1px); }
+    }
+
+    .reels {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: clamp(4px, 1vw, 10px);
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      align-items: center;
+    }
+    .reel-window {
+      height: var(--win-h);
+      background: var(--reel-grad);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+    .reel-window::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(3, 6, 14, 0.72) 0%,
+        rgba(3, 6, 14, 0.2) 26%,
+        rgba(3, 6, 14, 0) 35%,
+        rgba(3, 6, 14, 0) 65%,
+        rgba(3, 6, 14, 0.2) 74%,
+        rgba(3, 6, 14, 0.72) 100%
+      );
+      pointer-events: none;
+      z-index: 3;
+    }
+    .reel-window::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: var(--cell-h);
+      height: var(--cell-h);
+      border-top: 1.5px solid rgba(250, 204, 21, 0.75);
+      border-bottom: 1.5px solid rgba(250, 204, 21, 0.75);
+      background: rgba(250, 204, 21, 0.08);
+      pointer-events: none;
+      z-index: 4;
+    }
+    .reel-window.spinning { border-color: var(--amber); }
+    .reel-window.winner {
+      border-color: var(--gold);
+      box-shadow: 0 0 16px rgba(253, 224, 71, 0.85);
+      animation: reelPop 0.5s ease infinite alternate;
+    }
+    .reel-window.winner::after {
+      border-top: 2px solid var(--gold);
+      border-bottom: 2px solid var(--gold);
+      background: rgba(253, 224, 71, 0.18);
+    }
+    @keyframes reelPop { from { transform: scale(1); } to { transform: scale(1.03); } }
+    .reel-strip { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+    .reel-cell {
+      height: var(--cell-h);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: clamp(22px, 4vw, 38px);
+      padding: 2px 1px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .reel-cell.edge { opacity: 0.55; transform: scale(0.84); }
+    .reel-cell.center { opacity: 1; transform: scale(1.05); }
+    .reel-window.spinning .reel-cell { filter: blur(1px); opacity: 0.9; transform: scale(0.95); }
+    .reel-cell .day { font-size: clamp(8.5px, 1.35vw, 13px); color: var(--gold); font-weight: 800; line-height: 1.1; }
+    .reel-cell small { font-size: clamp(7.5px, 1.15vw, 11px); color: var(--muted); line-height: 1.1; }
+
+    .win-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.92);
+      z-index: 6;
+      pointer-events: none;
+      opacity: 0;
+      white-space: nowrap;
+      max-width: calc(100% - 16px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 8px 18px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: clamp(13px, 2vw, 18px);
+      border: 2px solid transparent;
+      transition: opacity 0.22s ease, transform 0.26s ease;
+    }
+    .win-banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
+    .win-banner.nice { background: rgba(8, 47, 73, 0.94); border-color: #38bdf8; color: #e0f2fe; }
+    .win-banner.big { background: rgba(120, 53, 15, 0.95); border-color: #fbbf24; color: #fef3c7; }
+    .win-banner.mega {
+      background: linear-gradient(90deg, rgba(161, 98, 7, 0.96), rgba(185, 28, 28, 0.96), rgba(161, 98, 7, 0.96));
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Separate Spin Bar below slot stage */
+    .spin-dock {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(90px, 1fr) minmax(150px, 1.35fr) minmax(90px, 1fr);
+      gap: 8px;
+      align-items: center;
+    }
+    .spin-btn {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #0b1020;
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 12px;
+      font-size: clamp(14px, 2vw, 16px);
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+    }
+    .spin-btn:active { transform: scale(0.97); }
+    .spin-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .bet-box-btn {
+      height: 48px;
+      width: 100%;
+      background: var(--card);
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      color: var(--gold);
+      font-size: clamp(13.5px, 1.9vw, 16px);
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 10px;
+      white-space: nowrap;
+      box-shadow: 0 0 14px rgba(253, 224, 71, 0.16);
+    }
+    .bet-box-btn:active { transform: scale(0.97); }
+    .bet-box-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .bet-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .bet-choice {
+      border: 1.5px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .bet-choice:hover:not(:disabled) { border-color: var(--gold); }
+    .bet-choice.active {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #0b1020;
+    }
+    .bet-choice.all-in {
+      border-color: #f97316;
+      color: #fdba74;
+    }
+    .bet-choice.all-in.active {
+      background: linear-gradient(135deg, #fb7185, #ea580c);
+      border-color: #fde047;
+      color: #fff;
+    }
+    .bet-choice:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    select, input {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-size: 14px;
+      margin: 5px 0 10px 0;
+    }
+    label { font-size: 12px; color: var(--muted); display: block; }
+    .msg-line {
+      font-size: 13px;
+      min-height: 20px;
+      margin-top: 6px;
+    }
+
+    .pay-card { width: 100%; margin-bottom: 0; }
+    .pay-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      font-size: clamp(10.5px, 1.45vw, 12.5px);
+    }
+    .pay-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .pay-item:hover { border-color: var(--gold); }
+    .pay-item > span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pay-item > b { flex-shrink: 0; }
+    .pay-item.hit {
+      border-color: #fde047;
+      background: rgba(250, 204, 21, 0.22);
+      transform: scale(1.06);
+      box-shadow: 0 0 20px rgba(253, 224, 71, 0.85);
+    }
+
+    /* Popup Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      animation: modalPop 0.18s ease;
+    }
+    @keyframes modalPop {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .modal-title { font-size: 18px; font-weight: 900; color: var(--gold); }
+    .modal-close {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .modal-body { font-size: 13.5px; line-height: 1.65; color: var(--text); }
+    .modal-mults {
+      margin-top: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      font-size: 12.5px;
+    }
+    .modal-mults div { display: flex; justify-content: space-between; }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom: 0; }
+    .setting-label { font-size: 13.5px; font-weight: 700; }
+    .setting-sub { font-size: 11.5px; color: var(--muted); }
+    .toggle-btn {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .toggle-btn.on {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+    .lang-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .lang-btn {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      border-color: var(--gold);
+      background: rgba(250, 204, 21, 0.18);
+      color: var(--gold);
+    }
+
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-green { background: var(--green); }
+    .btn-red { background: var(--red); }
+    .btn-gold { background: linear-gradient(135deg, #fde047, #f59e0b); color: #0b1020; }
+
+    .list-row {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .list-row:last-child { border-bottom: 0; }
+
+    /* Fixed Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 1120px;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      background: var(--nav-bg);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom)) 8px;
+      z-index: 40;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.25);
+    }
+    .nav-btn {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .nav-btn span.ico { font-size: 18px; }
+    .nav-btn.active { color: var(--gold); background: rgba(250, 204, 21, 0.12); }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Wallet Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="header-top">
+          <div class="brand">
+            <img
+              class="brand-logo"
+              src="./Profile.jpg"
+              alt="AMEN Logo"
+              onerror="this.style.display='none'"
+            />
+            <div>
+              <div class="brand-title">AMEN</div>
+              <div class="brand-sub" id="brandSub">7-Day Slot • Thailand &amp; Myanmar</div>
+            </div>
+          </div>
+        </div>
+        <div class="wallet-pill" id="walletPill">
+          <div>
+            <div class="wallet-label" id="balanceLabel">Balance (100 MMK = 1 pt)</div>
+            <div class="wallet-val"><span id="balance">10000</span> pts</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- PAGE 1: GAME -->
+      <section class="page active" id="page-game">
+        <div class="game-layout">
+          <div class="slot-stage" id="slotStage">
+            <div class="win-banner" id="winBanner"></div>
+            <div class="reels" id="reelsContainer"></div>
+          </div>
+
+          <!-- Separate Spin & Bet Selector Bar -->
+          <div class="spin-dock">
+            <button class="spin-btn" id="spinBtnLeft">SPIN</button>
+            <button class="bet-box-btn" id="betBoxBtn" onclick="openBetModal()">
+              <span>🪙</span><span id="betDisplay">200 pts</span>
+            </button>
+            <button class="spin-btn" id="spinBtnRight">SPIN</button>
+          </div>
+
+          <div class="card pay-card">
+            <div class="card-title" id="paytableTitle">7-Day Paytable</div>
+            <div class="pay-grid" id="payGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: TOP-UP + TOP-UP HISTORY -->
+      <section class="page" id="page-topup">
+        <div class="card">
+          <div class="card-title" id="topupTitle">Dealer Direct Top-Up (PIN Required)</div>
+          <label id="topupPtsLabel">Points to Add</label>
+          <input id="dealerTopupPts" type="number" min="1" step="1" placeholder="Points" />
+          <label id="topupPinLabel">Admin PIN</label>
+          <input id="dealerTopupPin" type="password" inputmode="numeric" placeholder="PIN" />
+          <button class="btn btn-green" id="dealerTopupBtn">Add Points</button>
+          <div class="msg-line" id="dealerTopupMsg" style="color:var(--green);"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" id="topupHistoryTitle">Top-Up History</div>
+          <div id="topupLedgerList" class="scroll-list"></div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: WITHDRAW + WITHDRAW HISTORY -->
+      <section class="page" id="page-withdraw">
+        <div class="card">
+          <div class="card-title" id="wdTitle">Dealer Direct Withdraw (PIN Required)</div>
+          <label id="wdPtsLabel">Points to Deduct</label>
+          <input id="dealerWdPts" type="number" min="1" step="1" placeholder="Points" />
+          <label id="wdPinLabel">Admin PIN</label>
+          <input id="dealerWdPin" type="password" inputmode="numeric" placeholder="PIN" />
+          <button class="btn btn-red" id="dealerWdBtn">Deduct Points</button>
+          <div class="msg-line" id="dealerWdMsg" style="color:var(--red);"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" id="wdHistoryTitle">Withdrawal History</div>
+          <div id="wdLedgerList" class="scroll-list"></div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: SETTINGS -->
+      <section class="page" id="page-settings">
+        <div class="card">
+          <div class="card-title" id="secLanguage">Language</div>
+          <div class="lang-group">
+            <button class="lang-btn active" data-lang="en" onclick="setLanguage('en')">English</button>
+            <button class="lang-btn" data-lang="th" onclick="setLanguage('th')">ไทย</button>
+            <button class="lang-btn" data-lang="my" onclick="setLanguage('my')">မြန်မာ</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" id="secAudioTheme">Audio &amp; Theme</div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label" id="lblBgm">Background Music</div>
+              <div class="setting-sub" id="subBgm">Upbeat loop melody</div>
+            </div>
+            <button class="toggle-btn on" id="bgmBtn" onclick="toggleBgm()">ON</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label" id="lblSfx">Button &amp; Spin Sound</div>
+              <div class="setting-sub" id="subSfx">Click, reel stop &amp; win tones</div>
+            </div>
+            <button class="toggle-btn on" id="sfxBtn" onclick="toggleSfx()">ON</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label" id="lblTheme">Theme</div>
+              <div class="setting-sub" id="subTheme">Dark / Light mode</div>
+            </div>
+            <button class="toggle-btn" id="themeBtn" onclick="toggleTheme()">Dark</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" id="secAdminPin">Admin PIN &amp; Reset</div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label" id="lblPin">Change Admin PIN</div>
+              <div class="setting-sub" id="subPin">Default PIN: 1234</div>
+            </div>
+            <button class="toggle-btn" id="changePinBtn" onclick="openPinModal()">Change</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label" id="lblReset">Reset Game</div>
+              <div class="setting-sub" id="subReset">Clear balance &amp; histories</div>
+            </div>
+            <button class="toggle-btn" style="background:var(--red); border-color:var(--red); color:#fff;" id="resetBtn" onclick="openResetModal()">Reset</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" id="secAbout">About</div>
+          <div class="setting-sub" id="aboutText" style="line-height:1.6;">
+            AMEN 7-Day Slot — 7-reel zodiac day slot with PIN-protected dealer top-up and withdrawal.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="game" onclick="switchTab('game')">
+        <span class="ico">🎰</span><span class="nav-label" data-i18n="navGame">Game</span>
+      </button>
+      <button class="nav-btn" data-tab="topup" onclick="switchTab('topup')">
+        <span class="ico">💳</span><span class="nav-label" data-i18n="navTopup">Top-Up</span>
+      </button>
+      <button class="nav-btn" data-tab="withdraw" onclick="switchTab('withdraw')">
+        <span class="ico">🏦</span><span class="nav-label" data-i18n="navWithdraw">Withdraw</span>
+      </button>
+      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+        <span class="ico">⚙️</span><span class="nav-label" data-i18n="navSettings">Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Bet Preset Popup Modal -->
+  <div class="modal-backdrop" id="betModal" onclick="if(event.target===this) closeBetModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="betModalTitle">Select Bet (pts)</div>
+        <button class="modal-close" onclick="closeBetModal()">✕</button>
+      </div>
+      <div class="bet-grid" id="betGrid"></div>
+    </div>
+  </div>
+
+  <!-- Paytable Detail Popup -->
+  <div class="modal-backdrop" id="payModal" onclick="if(event.target===this) closePayInfo()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="payModalTitle">Paytable Details</div>
+        <button class="modal-close" onclick="closePayInfo()">✕</button>
+      </div>
+      <div class="modal-body" id="payModalBody"></div>
+      <div class="modal-mults" id="payModalMults"></div>
+    </div>
+  </div>
+
+  <!-- Change Admin PIN Popup Modal -->
+  <div class="modal-backdrop" id="pinModal" onclick="if(event.target===this) closePinModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="pinModalTitle">Change Admin PIN</div>
+        <button class="modal-close" onclick="closePinModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <label id="curPinLabel">Current Admin PIN</label>
+        <input id="curPinInput" type="password" inputmode="numeric" placeholder="Current PIN" />
+        <label id="newPinLabel">New Admin PIN (min 4 chars)</label>
+        <input id="newPinInput" type="password" inputmode="numeric" placeholder="New PIN" />
+        <button class="btn btn-gold" id="savePinBtn" onclick="submitPinChange()">Save PIN</button>
+        <div class="msg-line" id="pinModalMsg" style="color:var(--amber);"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirm PIN Popup Modal -->
+  <div class="modal-backdrop" id="resetModal" onclick="if(event.target===this) closeResetModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="resetModalTitle">Reset Game</div>
+        <button class="modal-close" onclick="closeResetModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <label id="resetPinLabel">Enter Admin PIN to Reset</label>
+        <input id="resetPinInput" type="password" inputmode="numeric" placeholder="PIN" />
+        <button class="btn btn-red" id="confirmResetBtn" onclick="confirmResetGame()">Confirm Reset</button>
+        <div class="msg-line" id="resetModalMsg" style="color:var(--red);"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const INITIAL_BALANCE = 10000;
+const BET_PRESETS = [100, 200, 400, 600, 800, 1000, 2000, 4000, 6000, 8000, 10000, "ALL"];
+const STORAGE_KEY = "amen_7day_apk_slot_v1";
+const THEME_KEY = "amen_7day_theme_v1";
+const LANG_KEY = "amen_7day_lang_v1";
+const PIN_KEY = "amen_7day_dealer_pin_v1";
+const BGM_KEY = "amen_7day_bgm_v1";
+const SFX_KEY = "amen_7day_sfx_v1";
+const DEFAULT_PIN = "1234";
+const REEL_COUNT = 7;
+const LAP_CELLS = 5;
+
+let cellH = 74;
+let currentBet = 200;
+let currentLang = "en";
+let bgmEnabled = true;
+let sfxEnabled = true;
+let memoryPin = DEFAULT_PIN;
+
+function safeGet(key, fallback) {
+  try { const v = localStorage.getItem(key); return v !== null ? v : fallback; } catch (e) { return fallback; }
+}
+function safeSet(key, val) {
+  try { localStorage.setItem(key, val); } catch (e) {}
+}
+
+const I18N = {
+  en: {
+    brandSub: "7-Day Slot • Thailand & Myanmar",
+    balanceLabel: "Balance (100 MMK = 1 pt)",
+    navGame: "Game", navTopup: "Top-Up", navWithdraw: "Withdraw", navSettings: "Settings",
+    betModalTitle: "Select Bet (pts)",
+    paytableTitle: "7-Day Paytable",
+    topupTitle: "Dealer Direct Top-Up (PIN Required)",
+    topupPtsLabel: "Points to Add", topupPinLabel: "Admin PIN", topupBtn: "Add Points",
+    topupHistoryTitle: "Top-Up History", noTopupHistory: "No top-up history yet.",
+    wdTitle: "Dealer Direct Withdraw (PIN Required)",
+    wdPtsLabel: "Points to Deduct", wdPinLabel: "Admin PIN", wdBtn: "Deduct Points",
+    wdHistoryTitle: "Withdrawal History", noWdHistory: "No withdrawal history yet.",
+    secLanguage: "Language", secAudioTheme: "Audio & Theme",
+    lblBgm: "Background Music", subBgm: "Upbeat loop melody",
+    lblSfx: "Button & Spin Sound", subSfx: "Click, reel stop & win tones",
+    lblTheme: "Theme", subTheme: "Dark / Light mode",
+    secAdminPin: "Admin PIN & Reset",
+    lblPin: "Change Admin PIN", subPin: "Default PIN: 1234", changeBtn: "Change",
+    lblReset: "Reset Game", subReset: "Clear balance & histories", resetBtn: "Reset",
+    secAbout: "About",
+    aboutText: "AMEN 7-Day Slot — 7-reel zodiac day slot with PIN-protected dealer top-up and withdrawal.",
+    invalidPin: "Invalid Admin PIN.", enterValidPts: "Please enter valid points.",
+    insufficient: "Insufficient balance.", addedMsg: "Added +{pts} pts.", deductedMsg: "Deducted -{pts} pts.",
+    pinModalTitle: "Change Admin PIN", curPinLabel: "Current Admin PIN",
+    newPinLabel: "New Admin PIN (min 4 chars)", savePinBtn: "Save PIN",
+    pinShort: "PIN must be at least 4 characters.", pinUpdated: "Admin PIN updated.",
+    resetModalTitle: "Reset Game", resetPinLabel: "Enter Admin PIN to Reset", confirmResetBtn: "Confirm Reset",
+    set7Title: "🌈 7-Day Set (10x)",
+    set7Desc: "Land all 7 distinct days across the 7 reels at once to trigger the 7-Day Set payout of 10x.",
+    mult7: "7x Match", mult6: "6x Match", mult5: "5x Match", mult4: "4x Match", mult3: "3x Match", multSet: "7-Day Set"
+  },
+  th: {
+    brandSub: "สล็อต 7 วัน • ไทย & เมียนมา",
+    balanceLabel: "ยอดคงเหลือ (100 MMK = 1 pt)",
+    navGame: "เกม", navTopup: "เติมเครดิต", navWithdraw: "ถอนเครดิต", navSettings: "ตั้งค่า",
+    betModalTitle: "เลือกเดิมพัน (pts)",
+    paytableTitle: "ตารางรางวัล 7 วัน",
+    topupTitle: "เติมเครดิตโดยเจ้ามือ (ต้องใช้ PIN)",
+    topupPtsLabel: "แต้มที่ต้องการเพิ่ม", topupPinLabel: "รหัส PIN ผู้ดูแล", topupBtn: "เพิ่มแต้ม",
+    topupHistoryTitle: "ประวัติการเติมเครดิต", noTopupHistory: "ยังไม่มีประวัติการเติมเครดิต",
+    wdTitle: "ถอนเครดิตโดยเจ้ามือ (ต้องใช้ PIN)",
+    wdPtsLabel: "แต้มที่ต้องการหัก", wdPinLabel: "รหัส PIN ผู้ดูแล", wdBtn: "หักแต้ม",
+    wdHistoryTitle: "ประวัติการถอนเครดิต", noWdHistory: "ยังไม่มีประวัติการถอนเครดิต",
+    secLanguage: "ภาษา", secAudioTheme: "เสียงและธีม",
+    lblBgm: "เพลงพื้นหลัง", subBgm: "ทำนองจังหวะสนุกสนาน",
+    lblSfx: "เสียงปุ่มและวงล้อ", subSfx: "เสียงคลิก หยุดวงล้อ และชนะ",
+    lblTheme: "ธีม", subTheme: "โหมดมืด / สว่าง",
+    secAdminPin: "รหัส PIN ผู้ดูแล & รีเซ็ต",
+    lblPin: "เปลี่ยนรหัส PIN ผู้ดูแล", subPin: "ค่าเริ่มต้น: 1234", changeBtn: "เปลี่ยน",
+    lblReset: "รีเซ็ตเกม", subReset: "ล้างยอดและประวัติทั้งหมด", resetBtn: "รีเซ็ต",
+    secAbout: "เกี่ยวกับ",
+    aboutText: "AMEN 7-Day Slot — สล็อต 7 วันประจำวันเกิด พร้อมระบบเติม/ถอนด้วย PIN",
+    invalidPin: "รหัส PIN ไม่ถูกต้อง", enterValidPts: "กรุณากรอกแต้มให้ถูกต้อง",
+    insufficient: "ยอดคงเหลือไม่เพียงพอ", addedMsg: "เพิ่ม +{pts} แต้มแล้ว", deductedMsg: "หัก -{pts} แต้มแล้ว",
+    pinModalTitle: "เปลี่ยนรหัส PIN ผู้ดูแล", curPinLabel: "รหัส PIN ปัจจุบัน",
+    newPinLabel: "รหัส PIN ใหม่ (อย่างน้อย 4 ตัว)", savePinBtn: "บันทึกรหัส PIN",
+    pinShort: "รหัส PIN ต้องมีอย่างน้อย 4 ตัว", pinUpdated: "เปลี่ยนรหัส PIN แล้ว",
+    resetModalTitle: "รีเซ็ตเกม", resetPinLabel: "กรอกรหัส PIN ผู้ดูแลเพื่อรีเซ็ต", confirmResetBtn: "ยืนยันรีเซ็ต",
+    set7Title: "🌈 ชุดครบ 7 วัน (10x)",
+    set7Desc: "หมุนได้ครบทั้ง 7 วันไม่ซ้ำกันใน 7 ช่อง จะได้รับรางวัล 10x",
+    mult7: "ตรง 7 ช่อง", mult6: "ตรง 6 ช่อง", mult5: "ตรง 5 ช่อง", mult4: "ตรง 4 ช่อง", mult3: "ตรง 3 ช่อง", multSet: "ครบ 7 วัน"
+  },
+  my: {
+    brandSub: "၇ နေ့ စလော့ • ထိုင်း & မြန်မာ",
+    balanceLabel: "လက်ကျန် (100 MMK = 1 pt)",
+    navGame: "ဂိမ်း", navTopup: "ငွေသွင်း", navWithdraw: "ငွေထုတ်", navSettings: "ဆက်တင်",
+    betModalTitle: "အလောင်းအမှတ် ရွေးရန် (pts)",
+    paytableTitle: "၇ နေ့ ကိုယ်စားပြု ဆုကြေးဇယား",
+    topupTitle: "ဒိုင်မှ တိုက်ရိုက်ငွေသွင်း (PIN လိုအပ်သည်)",
+    topupPtsLabel: "ထည့်မည့် အမှတ်", topupPinLabel: "Admin PIN", topupBtn: "အမှတ်ထည့်မည်",
+    topupHistoryTitle: "ငွေသွင်းမှတ်တမ်း", noTopupHistory: "ငွေသွင်းမှတ်တမ်း မရှိသေးပါ။",
+    wdTitle: "ဒိုင်မှ တိုက်ရိုက်ငွေထုတ် (PIN လိုအပ်သည်)",
+    wdPtsLabel: "နုတ်မည့် အမှတ်", wdPinLabel: "Admin PIN", wdBtn: "အမှတ်နုတ်မည်",
+    wdHistoryTitle: "ငွေထုတ်မှတ်တမ်း", noWdHistory: "ငွေထုတ်မှတ်တမ်း မရှိသေးပါ။",
+    secLanguage: "ဘာသာစကား", secAudioTheme: "အသံ နှင့် အလင်းအမှောင်",
+    lblBgm: "နောက်ခံတီးလုံးသံ", subBgm: "မြူးမြူးကြွကြွ တီးလုံး",
+    lblSfx: "ခလုတ်နှိပ်သံ / စလော့သံ", subSfx: "ကလစ်သံ၊ ရပ်သံ၊ ဆုရသံ",
+    lblTheme: "အလင်းအမှောင်", subTheme: "Dark / Light mode",
+    secAdminPin: "Admin PIN နှင့် Reset",
+    lblPin: "Admin PIN ပြောင်းရန်", subPin: "မူလ PIN: 1234", changeBtn: "ပြောင်းမည်",
+    lblReset: "ဂိမ်း Reset", subReset: "လက်ကျန်နှင့် မှတ်တမ်းအားလုံး ရှင်းမည်", resetBtn: "Reset",
+    secAbout: "About",
+    aboutText: "AMEN 7-Day Slot — ၇ နေ့ တိရစ္ဆာန် စလော့ဂိမ်း၊ PIN ဖြင့် ငွေသွင်း/ငွေထုတ် စနစ်။",
+    invalidPin: "Admin PIN မှားယွင်းနေပါသည်။", enterValidPts: "အမှတ်မှန် ထည့်ပါ။",
+    insufficient: "လက်ကျန် မလုံလောက်ပါ။", addedMsg: "+{pts} pts ထည့်ပြီးပါပြီ။", deductedMsg: "-{pts} pts နုတ်ပြီးပါပြီ။",
+    pinModalTitle: "Admin PIN ပြောင်းရန်", curPinLabel: "လက်ရှိ Admin PIN",
+    newPinLabel: "Admin PIN အသစ် (အနည်းဆုံး ၄ လုံး)", savePinBtn: "သိမ်းမည်",
+    pinShort: "PIN မှာ အနည်းဆုံး ၄ လုံး ရှိရပါမည်။", pinUpdated: "Admin PIN ပြောင်းပြီးပါပြီ။",
+    resetModalTitle: "ဂိမ်း Reset", resetPinLabel: "Reset လုပ်ရန် Admin PIN ထည့်ပါ", confirmResetBtn: "Reset အတည်ပြုမည်",
+    set7Title: "🌈 7-Day Set (10x)",
+    set7Desc: "၇ ကွက်လုံးမှာ ၇ နေ့စုံအောင် မတူညီဘဲ တစ်ခုစီကျရင် 10x ဆုကြေးရရှိမည်။",
+    mult7: "7x တူ", mult6: "6x တူ", mult5: "5x တူ", mult4: "4x တူ", mult3: "3x တူ", multSet: "7-Day Set"
+  }
+};
+
+const DAY_SYMBOLS = [
+  { key: "MON", day: { en: "Mon", th: "จ.", my: "တနင်္လာ" }, animal: { en: "Tiger", th: "เสือ", my: "ကျား" }, icon: "🐅", weight: 16, mult7: 28,
+    payLabel: { en: "Mon 7x", th: "จ. 7x", my: "တနင်္လာ 7x" }, multText: "28x",
+    desc: { en: "Monday Tiger symbol. 7-of-a-kind pays 28x.", th: "สัญลักษณ์วันจันทร์ (เสือ) ตรง 7 ช่องรับ 28x", my: "တနင်္လာ ကျားသင်္ကေတ။ ၇ ကွက်တူရင် 28x ရမည်။" } },
+  { key: "TUE", day: { en: "Tue", th: "อ.", my: "အင်္ဂါ" }, animal: { en: "Lion", th: "สิงโต", my: "ခြင်္သေ့" }, icon: "🦁", weight: 15, mult7: 24,
+    payLabel: { en: "Tue 7x", th: "อ. 7x", my: "အင်္ဂါ 7x" }, multText: "24x",
+    desc: { en: "Tuesday Lion symbol. 7-of-a-kind pays 24x.", th: "สัญลักษณ์วันอังคาร (สิงโต) ตรง 7 ช่องรับ 24x", my: "အင်္ဂါ ခြင်္သေ့သင်္ကေတ။ ၇ ကွက်တူရင် 24x ရမည်။" } },
+  { key: "WED", day: { en: "Wed", th: "พ.", my: "ဗုဒ္ဓဟူး" }, animal: { en: "Eleph.", th: "ช้าง", my: "ဆင်" }, icon: "🐘", weight: 16, mult7: 20,
+    payLabel: { en: "Wed 7x", th: "พ. 7x", my: "ဗုဒ္ဓဟူး 7x" }, multText: "20x",
+    desc: { en: "Wednesday Elephant symbol. 7-of-a-kind pays 20x.", th: "สัญลักษณ์วันพุธ (ช้าง) ตรง 7 ช่องรับ 20x", my: "ဗုဒ္ဓဟူး ဆင်သင်္ကေတ။ ၇ ကွက်တူရင် 20x ရမည်။" } },
+  { key: "THU", day: { en: "Thu", th: "พฤ.", my: "ကြာသပတေး" }, animal: { en: "Mouse", th: "หนู", my: "ကြွက်" }, icon: "🐭", weight: 18, mult7: 16,
+    payLabel: { en: "Thu 7x", th: "พฤ. 7x", my: "ကြာသပတေး 7x" }, multText: "16x",
+    desc: { en: "Thursday Mouse symbol. 7-of-a-kind pays 16x.", th: "สัญลักษณ์วันพฤหัสฯ (หนู) ตรง 7 ช่องรับ 16x", my: "ကြာသပတေး ကြွက်သင်္ကေတ။ ၇ ကွက်တူရင် 16x ရမည်။" } },
+  { key: "FRI", day: { en: "Fri", th: "ศ.", my: "သောကြာ" }, animal: { en: "Boar", th: "หมูป่า", my: "ဝက်" }, icon: "🐗", weight: 18, mult7: 14,
+    payLabel: { en: "Fri 7x", th: "ศ. 7x", my: "သောကြာ 7x" }, multText: "14x",
+    desc: { en: "Friday Boar symbol. 7-of-a-kind pays 14x.", th: "สัญลักษณ์วันศุกร์ (หมูป่า) ตรง 7 ช่องรับ 14x", my: "သောကြာ ဝက်သင်္ကေတ။ ၇ ကွက်တူရင် 14x ရမည်။" } },
+  { key: "SAT", day: { en: "Sat", th: "ส.", my: "စနေ" }, animal: { en: "Dragon", th: "มังกร", my: "နဂါး" }, icon: "🐉", weight: 11, mult7: 50,
+    payLabel: { en: "Sat 7x", th: "ส. 7x", my: "စနေ 7x" }, multText: "50x",
+    desc: { en: "Saturday Dragon jackpot symbol. 7x pays 50x; 2x pays 1.2x.", th: "แจ็กพอตวันเสาร์ (มังกร) ตรง 7 ช่องรับ 50x", my: "စနေ နဂါး Jackpot။ ၇ ကွက်တူရင် 50x၊ ၂ ကွက်တူရင် 1.2x။" } },
+  { key: "SUN", day: { en: "Sun", th: "อา.", my: "တနင်္ဂနွေ" }, animal: { en: "Garuda", th: "ครุฑ", my: "ဂဠုန်" }, icon: "🦅", weight: 12, mult7: 35,
+    payLabel: { en: "Sun 7x", th: "อา. 7x", my: "တနင်္ဂနွေ 7x" }, multText: "35x",
+    desc: { en: "Sunday Garuda symbol. 7-of-a-kind pays 35x.", th: "สัญลักษณ์วันอาทิตย์ (ครุฑ) ตรง 7 ช่องรับ 35x", my: "တနင်္ဂနွေ ဂဠုန်သင်္ကေတ။ ၇ ကွက်တူရင် 35x ရမည်။" } }
+];
+
+function t(key) {
+  return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+}
+
+function getEffectiveBet() {
+  if (currentBet === "ALL") return Math.max(0, Number(state.balance) || 0);
+  return Number(currentBet) || 100;
+}
+
+function renderBetGrid() {
+  const grid = document.getElementById("betGrid");
+  const bal = Math.max(0, Number(state.balance) || 0);
+  grid.innerHTML = BET_PRESETS.map(v => {
+    const active = v === currentBet ? " active" : "";
+    if (v === "ALL") {
+      const disabled = bal <= 0 ? " disabled" : "";
+      return `<button class="bet-choice all-in${active}"${disabled} onclick="selectBet('ALL')">🔥 ALL (${bal.toLocaleString()} pts)</button>`;
+    }
+    return `<button class="bet-choice${active}" onclick="selectBet(${v})">${v.toLocaleString()} pts</button>`;
+  }).join("");
+}
+function openBetModal() {
+  if (isSpinning) return;
+  sfxClick();
+  renderBetGrid();
+  document.getElementById("betModal").classList.add("open");
+}
+function closeBetModal() {
+  sfxClick();
+  document.getElementById("betModal").classList.remove("open");
+}
+function selectBet(val) {
+  sfxClick();
+  currentBet = val;
+  updateBetDisplay();
+  closeBetModal();
+}
+
+function renderPayGrid() {
+  const grid = document.getElementById("payGrid");
+  const order = ["SAT", "SUN", "MON", "TUE", "WED", "THU", "FRI", "SET7"];
+  grid.innerHTML = order.map(key => {
+    if (key === "SET7") {
+      const lbl = currentLang === "th" ? "ครบ 7 วัน" : (currentLang === "my" ? "7-Day Set" : "7-Day Set");
+      return `<div class="pay-item" data-pay-key="SET7" onclick="sfxClick(); openPayInfo('SET7')"><span>🌈 ${lbl}</span><b>10x</b></div>`;
+    }
+    const s = DAY_SYMBOLS.find(x => x.key === key);
+    return `<div class="pay-item" data-pay-key="${s.key}" onclick="sfxClick(); openPayInfo('${s.key}')"><span>${s.icon} ${s.payLabel[currentLang]}</span><b>${s.multText}</b></div>`;
+  }).join("");
+}
+
+function applyLanguage(lang) {
+  currentLang = ["en", "th", "my"].includes(lang) ? lang : "en";
+  document.documentElement.lang = currentLang;
+  safeSet(LANG_KEY, currentLang);
+
+  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === currentLang));
+  document.getElementById("brandSub").textContent = t("brandSub");
+  document.getElementById("balanceLabel").textContent = t("balanceLabel");
+  document.querySelectorAll(".nav-label").forEach(el => { el.textContent = t(el.dataset.i18n); });
+
+  document.getElementById("betModalTitle").textContent = t("betModalTitle");
+  document.getElementById("paytableTitle").textContent = t("paytableTitle");
+  document.getElementById("topupTitle").textContent = t("topupTitle");
+  document.getElementById("topupPtsLabel").textContent = t("topupPtsLabel");
+  document.getElementById("topupPinLabel").textContent = t("topupPinLabel");
+  document.getElementById("dealerTopupBtn").textContent = t("topupBtn");
+  document.getElementById("topupHistoryTitle").textContent = t("topupHistoryTitle");
+
+  document.getElementById("wdTitle").textContent = t("wdTitle");
+  document.getElementById("wdPtsLabel").textContent = t("wdPtsLabel");
+  document.getElementById("wdPinLabel").textContent = t("wdPinLabel");
+  document.getElementById("dealerWdBtn").textContent = t("wdBtn");
+  document.getElementById("wdHistoryTitle").textContent = t("wdHistoryTitle");
+
+  document.getElementById("secLanguage").textContent = t("secLanguage");
+  document.getElementById("secAudioTheme").textContent = t("secAudioTheme");
+  document.getElementById("lblBgm").textContent = t("lblBgm");
+  document.getElementById("subBgm").textContent = t("subBgm");
+  document.getElementById("lblSfx").textContent = t("lblSfx");
+  document.getElementById("subSfx").textContent = t("subSfx");
+  document.getElementById("lblTheme").textContent = t("lblTheme");
+  document.getElementById("subTheme").textContent = t("subTheme");
+  document.getElementById("secAdminPin").textContent = t("secAdminPin");
+  document.getElementById("lblPin").textContent = t("lblPin");
+  document.getElementById("subPin").textContent = t("subPin");
+  document.getElementById("changePinBtn").textContent = t("changeBtn");
+  document.getElementById("lblReset").textContent = t("lblReset");
+  document.getElementById("subReset").textContent = t("subReset");
+  document.getElementById("resetBtn").textContent = t("resetBtn");
+  document.getElementById("secAbout").textContent = t("secAbout");
+  document.getElementById("aboutText").textContent = t("aboutText");
+
+  document.getElementById("pinModalTitle").textContent = t("pinModalTitle");
+  document.getElementById("curPinLabel").textContent = t("curPinLabel");
+  document.getElementById("newPinLabel").textContent = t("newPinLabel");
+  document.getElementById("savePinBtn").textContent = t("savePinBtn");
+
+  document.getElementById("resetModalTitle").textContent = t("resetModalTitle");
+  document.getElementById("resetPinLabel").textContent = t("resetPinLabel");
+  document.getElementById("confirmResetBtn").textContent = t("confirmResetBtn");
+
+  renderPayGrid();
+  syncResponsiveReels();
+  renderUI();
+}
+function setLanguage(lang) { sfxClick(); applyLanguage(lang); }
+
+function getAdminPin() {
+  return safeGet(PIN_KEY, memoryPin) || DEFAULT_PIN;
+}
+function verifyAdminPin(val) {
+  return String(val || "").trim() === getAdminPin();
+}
+
+function openPinModal() {
+  sfxClick();
+  document.getElementById("curPinInput").value = "";
+  document.getElementById("newPinInput").value = "";
+  const msg = document.getElementById("pinModalMsg");
+  msg.textContent = "";
+  msg.style.color = "var(--amber)";
+  document.getElementById("pinModal").classList.add("open");
+  setTimeout(() => document.getElementById("curPinInput").focus(), 40);
+}
+function closePinModal() {
+  sfxClick();
+  document.getElementById("pinModal").classList.remove("open");
+}
+function submitPinChange() {
+  sfxClick();
+  const cur = document.getElementById("curPinInput").value;
+  const next = document.getElementById("newPinInput").value.trim();
+  const msg = document.getElementById("pinModalMsg");
+
+  if (!verifyAdminPin(cur)) {
+    msg.style.color = "var(--red)";
+    msg.textContent = t("invalidPin");
+    return;
+  }
+  if (next.length < 4) {
+    msg.style.color = "var(--red)";
+    msg.textContent = t("pinShort");
+    return;
+  }
+  memoryPin = next;
+  safeSet(PIN_KEY, next);
+  msg.style.color = "var(--green)";
+  msg.textContent = t("pinUpdated");
+  setTimeout(() => closePinModal(), 700);
+}
+
+function openResetModal() {
+  sfxClick();
+  document.getElementById("resetPinInput").value = "";
+  document.getElementById("resetModalMsg").textContent = "";
+  document.getElementById("resetModal").classList.add("open");
+  setTimeout(() => document.getElementById("resetPinInput").focus(), 40);
+}
+function closeResetModal() {
+  sfxClick();
+  document.getElementById("resetModal").classList.remove("open");
+}
+function confirmResetGame() {
+  sfxClick();
+  const pin = document.getElementById("resetPinInput").value;
+  const msg = document.getElementById("resetModalMsg");
+  if (!verifyAdminPin(pin)) {
+    msg.textContent = t("invalidPin");
+    return;
+  }
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  state = { balance: 0, nextId: 1, topupHistory: [], withdrawHistory: [] };
+  saveState();
+  currentBet = 100;
+  updateBetDisplay();
+  clearWinFX();
+  renderUI();
+  closeResetModal();
+  switchTab("game");
+}
+
+function updateBetDisplay() {
+  const el = document.getElementById("betDisplay");
+  if (currentBet === "ALL") {
+    const bal = Math.max(0, Number(state.balance) || 0);
+    el.textContent = `ALL (${bal.toLocaleString()} pts)`;
+  } else {
+    el.textContent = `${Number(currentBet).toLocaleString()} pts`;
+  }
+}
+
+function applyTheme(theme) {
+  const mode = theme === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", mode);
+  const btn = document.getElementById("themeBtn");
+  if (btn) btn.textContent = mode === "light" ? "Light" : "Dark";
+  safeSet(THEME_KEY, mode);
+}
+function toggleTheme() {
+  sfxClick();
+  const cur = document.documentElement.getAttribute("data-theme");
+  applyTheme(cur === "light" ? "dark" : "light");
+}
+
+function switchTab(tab) {
+  sfxClick();
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(`page-${tab}`).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  syncResponsiveReels();
+}
+
+function openPayInfo(key) {
+  const modal = document.getElementById("payModal");
+  const titleEl = document.getElementById("payModalTitle");
+  const bodyEl = document.getElementById("payModalBody");
+  const multsEl = document.getElementById("payModalMults");
+
+  if (key === "SET7") {
+    titleEl.textContent = t("set7Title");
+    bodyEl.textContent = t("set7Desc");
+    multsEl.innerHTML = `<div><span>${t("multSet")}</span><b>10x</b></div><div><span>Sat 2x</span><b>1.2x</b></div>`;
+  } else {
+    const sym = DAY_SYMBOLS.find(s => s.key === key) || DAY_SYMBOLS[0];
+    titleEl.textContent = `${sym.icon} ${sym.day[currentLang]} (${sym.animal[currentLang]}) — ${sym.multText}`;
+    bodyEl.textContent = sym.desc[currentLang];
+    multsEl.innerHTML = `
+      <div><span>${t("mult7")}</span><b>${sym.multText}</b></div>
+      <div><span>${t("mult6")}</span><b>12x</b></div>
+      <div><span>${t("mult5")}</span><b>6x</b></div>
+      <div><span>${t("mult4")}</span><b>3x</b></div>
+      <div><span>${t("mult3")}</span><b>1.5x</b></div>
+      <div><span>${t("multSet")}</span><b>10x</b></div>
+    `;
+  }
+  modal.classList.add("open");
+}
+function closePayInfo() { sfxClick(); document.getElementById("payModal").classList.remove("open"); }
+
+const reelsContainer = document.getElementById("reelsContainer");
+const reelDrums = [];
+
+function getPrevNext(sym) {
+  const idx = DAY_SYMBOLS.findIndex(s => s.key === sym.key);
+  return {
+    prev: DAY_SYMBOLS[(idx - 1 + DAY_SYMBOLS.length) % DAY_SYMBOLS.length],
+    next: DAY_SYMBOLS[(idx + 1) % DAY_SYMBOLS.length]
+  };
+}
+function buildStripItems(finalSym) {
+  const { prev, next } = getPrevNext(finalSym);
+  const list = [];
+  for (let i = 0; i < LAP_CELLS; i++) list.push(DAY_SYMBOLS[(i + Math.floor(Math.random() * 3)) % DAY_SYMBOLS.length]);
+  list.push(prev, finalSym, next);
+  return list;
+}
+function renderDrum(drum, items, offsetPx = 0, markEdges = false) {
+  drum.strip.style.transform = `translateY(${offsetPx}px)`;
+  drum.strip.innerHTML = items.map((s, idx) => {
+    let cls = "reel-cell";
+    if (markEdges) cls += idx === 1 ? " center" : " edge";
+    return `<div class="${cls}" style="height:${cellH}px;"><span>${s.icon}</span><div class="day">${s.day[currentLang]}</div><small>${s.animal[currentLang]}</small></div>`;
+  }).join("");
+}
+for (let i = 0; i < REEL_COUNT; i++) {
+  const win = document.createElement("div");
+  win.className = "reel-window";
+  const strip = document.createElement("div");
+  strip.className = "reel-strip";
+  win.appendChild(strip);
+  reelsContainer.appendChild(win);
+  reelDrums.push({ win, strip, sym: DAY_SYMBOLS[i], raf: null });
+}
+function syncResponsiveReels() {
+  const vh = window.innerHeight || 700, vw = window.innerWidth || 390;
+  const targetWinH = vw >= 820 ? Math.max(240, Math.min(440, Math.floor(vh * 0.48))) : Math.max(186, Math.min(315, Math.floor(vh * 0.34)));
+  cellH = Math.floor(targetWinH / 3);
+  document.documentElement.style.setProperty("--cell-h", `${cellH}px`);
+  document.documentElement.style.setProperty("--win-h", `${cellH * 3}px`);
+  reelDrums.forEach(d => {
+    if (!d.win.classList.contains("spinning")) {
+      const { prev, next } = getPrevNext(d.sym);
+      renderDrum(d, [prev, d.sym, next], 0, true);
+    }
+  });
+  resizeFx();
+}
+function pickWeightedDay() {
+  const total = DAY_SYMBOLS.reduce((sum, s) => sum + s.weight, 0);
+  let r = Math.random() * total;
+  for (const s of DAY_SYMBOLS) { r -= s.weight; if (r <= 0) return s; }
+  return DAY_SYMBOLS[0];
+}
+
+// Audio: BGM loop + SFX
+let audioCtx = null, bgmTimer = null, bgmStep = 0;
+const BGM_NOTES = [523.25, 659.25, 783.99, 659.25, 587.33, 783.99, 880.0, 783.99];
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+}
+function playTone(freq, delay = 0, dur = 0.14, type = "sine", vol = 0.08) {
+  if (!sfxEnabled) return;
+  try {
+    ensureAudio();
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    const t = audioCtx.currentTime + delay;
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + dur + 0.02);
+  } catch (e) {}
+}
+function sfxClick() { playTone(740, 0, 0.045, "triangle", 0.05); }
+function playWinSound(tier) {
+  const notes = tier === "mega" ? [523, 659, 784, 1046, 1318] : tier === "big" ? [523, 659, 784, 1046] : [523, 659, 784];
+  notes.forEach((f, i) => playTone(f, i * 0.085, 0.3, tier === "mega" ? "triangle" : "sine", 0.12));
+}
+function startBgmLoop() {
+  stopBgmLoop();
+  if (!bgmEnabled) return;
+  bgmTimer = setInterval(() => {
+    if (!bgmEnabled || isSpinning) return;
+    try {
+      ensureAudio();
+      const freq = BGM_NOTES[bgmStep % BGM_NOTES.length];
+      bgmStep++;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = "sine"; osc.frequency.value = freq;
+      const t = audioCtx.currentTime;
+      gain.gain.setValueAtTime(0.0008, t);
+      gain.gain.exponentialRampToValueAtTime(0.022, t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + 0.26);
+    } catch (e) {}
+  }, 360);
+}
+function stopBgmLoop() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
+function syncAudioButtons() {
+  const b = document.getElementById("bgmBtn"), s = document.getElementById("sfxBtn");
+  if (b) { b.textContent = bgmEnabled ? "ON" : "OFF"; b.classList.toggle("on", bgmEnabled); }
+  if (s) { s.textContent = sfxEnabled ? "ON" : "OFF"; s.classList.toggle("on", sfxEnabled); }
+}
+function toggleBgm() {
+  bgmEnabled = !bgmEnabled;
+  safeSet(BGM_KEY, bgmEnabled ? "1" : "0");
+  syncAudioButtons();
+  if (bgmEnabled) startBgmLoop(); else stopBgmLoop();
+  sfxClick();
+}
+function toggleSfx() {
+  sfxEnabled = !sfxEnabled;
+  safeSet(SFX_KEY, sfxEnabled ? "1" : "0");
+  syncAudioButtons();
+  if (sfxEnabled) sfxClick();
+}
+
+// Full-Viewport FX Canvas
+const fxCanvas = document.getElementById("fxCanvas"), fxCtx = fxCanvas.getContext("2d");
+let flightParticles = [], floatingTexts = [];
+function resizeFx() { fxCanvas.width = window.innerWidth || 390; fxCanvas.height = window.innerHeight || 700; }
+window.addEventListener("resize", syncResponsiveReels);
+function getCenter(el, fx, fy) {
+  if (!el) return { x: fx, y: fy };
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+function animateBalanceCount(fromVal, toVal, durationMs = 420) {
+  const el = document.getElementById("balance"), start = performance.now();
+  function step(now) {
+    const t = Math.min(1, (now - start) / durationMs);
+    el.textContent = Math.round(fromVal + (toVal - fromVal) * (1 - Math.pow(1 - t, 3)));
+    if (t < 1) requestAnimationFrame(step); else el.textContent = toVal;
+  }
+  requestAnimationFrame(step);
+}
+function launchWinChain(reward, payKey, tier, prevBalance, newBalance) {
+  resizeFx();
+  const stage = document.getElementById("slotStage");
+  const payCell = document.querySelector(`.pay-item[data-pay-key="${payKey}"]`) || document.querySelector(".pay-card");
+  const walletPill = document.getElementById("walletPill");
+  const startPt = getCenter(stage, window.innerWidth / 2, window.innerHeight * 0.45);
+  const payPt = getCenter(payCell, window.innerWidth / 2, window.innerHeight * 0.78);
+  const walletPt = getCenter(walletPill, window.innerWidth / 2, 85);
+  const count = tier === "mega" ? 18 : tier === "big" ? 12 : 8;
+  const glyphs = ["🪙", "✨", "💎"];
+  let arrived = 0;
+
+  for (let i = 0; i < count; i++) {
+    const sx = startPt.x + (Math.random() - 0.5) * Math.min(260, window.innerWidth * 0.55);
+    const sy = startPt.y + (Math.random() - 0.5) * 70;
+    flightParticles.push({
+      phase: "toPay", x: sx, y: sy, sx, sy,
+      tx: payPt.x + (Math.random() - 0.5) * 28, ty: payPt.y + (Math.random() - 0.5) * 14,
+      t: 0, speed: 0.036 + Math.random() * 0.015, delay: i * 0.045,
+      glyph: glyphs[i % glyphs.length], size: tier === "mega" ? 24 : 20,
+      onArrivePay: () => {
+        if (payCell) { payCell.classList.remove("hit"); void payCell.offsetWidth; payCell.classList.add("hit"); setTimeout(() => payCell.classList.remove("hit"), 360); }
+        playTone(620 + (i % 4) * 90, 0, 0.08, "sine", 0.06);
+      },
+      onArriveWallet: () => {
+        arrived++;
+        if (walletPill) { walletPill.classList.remove("pulse"); void walletPill.offsetWidth; walletPill.classList.add("pulse"); setTimeout(() => walletPill.classList.remove("pulse"), 260); }
+        if (arrived === 1) {
+          floatingTexts.push({ x: walletPt.x, y: walletPt.y + 18, text: `+${reward} pts`, life: 1 });
+          animateBalanceCount(prevBalance, newBalance, 450);
+          playTone(1046, 0, 0.22, "triangle", 0.1);
+        }
+      }
+    });
+  }
+}
+function fxLoop() {
+  fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+  for (let i = flightParticles.length - 1; i >= 0; i--) {
+    const p = flightParticles[i];
+    if (p.delay > 0) { p.delay -= 0.016; continue; }
+    p.t += p.speed;
+    const cl = Math.min(1, p.t), ease = 1 - Math.pow(1 - cl, 2.4);
+    if (p.phase === "toPay") {
+      p.x = p.sx + (p.tx - p.sx) * ease; p.y = p.sy + (p.ty - p.sy) * ease + Math.sin(cl * Math.PI) * -45;
+      if (cl >= 1) {
+        p.onArrivePay?.();
+        const wPt = getCenter(document.getElementById("walletPill"), window.innerWidth / 2, 85);
+        p.phase = "toWallet"; p.sx = p.x; p.sy = p.y; p.tx = wPt.x + (Math.random() - 0.5) * 34; p.ty = wPt.y; p.t = 0; p.speed = 0.046 + Math.random() * 0.016;
+      }
+    } else {
+      p.x = p.sx + (p.tx - p.sx) * ease; p.y = p.sy + (p.ty - p.sy) * ease + Math.sin(cl * Math.PI) * -35;
+      if (cl >= 1) { p.onArriveWallet?.(); flightParticles.splice(i, 1); continue; }
+    }
+    fxCtx.save(); fxCtx.font = `${p.size}px system-ui, sans-serif`; fxCtx.textAlign = "center"; fxCtx.textBaseline = "middle"; fxCtx.fillText(p.glyph, p.x, p.y); fxCtx.restore();
+  }
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    const f = floatingTexts[i]; f.y -= 1.2; f.life -= 0.022;
+    if (f.life <= 0) { floatingTexts.splice(i, 1); continue; }
+    fxCtx.save(); fxCtx.globalAlpha = Math.max(0, f.life); fxCtx.font = "900 18px system-ui, sans-serif"; fxCtx.fillStyle = "#fde047"; fxCtx.textAlign = "center"; fxCtx.fillText(f.text, f.x, f.y); fxCtx.restore();
+  }
+  requestAnimationFrame(fxLoop);
+}
+fxLoop();
+
+// Storage & Separate Histories
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        balance: Number(parsed.balance) || 0,
+        nextId: Number(parsed.nextId) || 1,
+        topupHistory: Array.isArray(parsed.topupHistory) ? parsed.topupHistory : [],
+        withdrawHistory: Array.isArray(parsed.withdrawHistory) ? parsed.withdrawHistory : []
+      };
+    }
+  } catch (e) {}
+  return { balance: INITIAL_BALANCE, nextId: 1, topupHistory: [], withdrawHistory: [] };
+}
+let state = loadState();
+function saveState() { safeSet(STORAGE_KEY, JSON.stringify(state)); }
+function addTopupHistory(delta, ref) {
+  state.topupHistory.unshift({ id: state.nextId++, delta, ref, time: new Date().toLocaleTimeString() });
+  if (state.topupHistory.length > 40) state.topupHistory.pop();
+}
+function addWithdrawHistory(delta, ref) {
+  state.withdrawHistory.unshift({ id: state.nextId++, delta, ref, time: new Date().toLocaleTimeString() });
+  if (state.withdrawHistory.length > 40) state.withdrawHistory.pop();
+}
+
+function renderUI(skipBalanceText = false) {
+  if (!skipBalanceText) document.getElementById("balance").textContent = state.balance;
+  updateBetDisplay();
+
+  const tList = state.topupHistory || [];
+  document.getElementById("topupLedgerList").innerHTML = tList.length
+    ? tList.map(l => `<div class="list-row"><b>TOP-UP</b> <span style="color:var(--green); font-weight:800;">+${l.delta} pts</span><br><small style="color:var(--muted);">${l.ref} • ${l.time}</small></div>`).join("")
+    : `<div style="color:var(--muted); font-size:12.5px;">${t("noTopupHistory")}</div>`;
+
+  const wList = state.withdrawHistory || [];
+  document.getElementById("wdLedgerList").innerHTML = wList.length
+    ? wList.map(l => `<div class="list-row"><b>WITHDRAW</b> <span style="color:var(--red); font-weight:800;">${l.delta} pts</span><br><small style="color:var(--muted);">${l.ref} • ${l.time}</small></div>`).join("")
+    : `<div style="color:var(--muted); font-size:12.5px;">${t("noWdHistory")}</div>`;
+}
+
+let bannerTimeout = null;
+function clearWinFX() {
+  document.getElementById("slotStage").classList.remove("win-nice", "win-big", "win-mega");
+  document.getElementById("winBanner").classList.remove("show", "nice", "big", "mega");
+  reelDrums.forEach(d => d.win.classList.remove("winner"));
+}
+function spinSingleDrum(drum, finalSym, durationMs) {
+  return new Promise(resolve => {
+    const items = buildStripItems(finalSym);
+    renderDrum(drum, items, 0, false);
+    drum.win.classList.add("spinning"); drum.win.classList.remove("winner");
+    const targetY = -(LAP_CELLS * cellH), start = performance.now();
+    function tick(now) {
+      const t = Math.min(1, (now - start) / durationMs);
+      drum.strip.style.transform = `translateY(${targetY * (1 - Math.pow(1 - t, 2.2))}px)`;
+      if (t < 1) drum.raf = requestAnimationFrame(tick);
+      else {
+        drum.sym = finalSym;
+        const { prev, next } = getPrevNext(finalSym);
+        renderDrum(drum, [prev, finalSym, next], 0, true);
+        drum.win.classList.remove("spinning");
+        playTone(300 + reelDrums.indexOf(drum) * 55, 0, 0.06, "triangle", 0.06);
+        resolve();
+      }
+    }
+    drum.raf = requestAnimationFrame(tick);
+  });
+}
+
+let isSpinning = false;
+function setSpinDisabled(d) {
+  document.getElementById("spinBtnLeft").disabled = d;
+  document.getElementById("spinBtnRight").disabled = d;
+  document.getElementById("betBoxBtn").disabled = d;
+}
+
+async function handleSpin() {
+  if (isSpinning) return;
+  sfxClick();
+  const bet = getEffectiveBet();
+  if (bet <= 0 || bet > state.balance) {
+    const banner = document.getElementById("winBanner");
+    banner.textContent = t("insufficient").toUpperCase();
+    banner.className = "win-banner nice show";
+    clearTimeout(bannerTimeout); bannerTimeout = setTimeout(() => banner.classList.remove("show"), 1800);
+    return;
+  }
+  clearWinFX(); isSpinning = true; setSpinDisabled(true);
+  state.balance -= bet; saveState(); renderUI();
+
+  const finals = Array.from({ length: REEL_COUNT }, pickWeightedDay);
+  await Promise.all(reelDrums.map((d, i) => spinSingleDrum(d, finals[i], 260 + i * 55)));
+
+  const counts = {}; finals.forEach(s => counts[s.key] = (counts[s.key] || 0) + 1);
+  const uniqueDays = Object.keys(counts).length;
+  let bestKey = null, bestCount = 0;
+  for (const [k, c] of Object.entries(counts)) if (c > bestCount) { bestCount = c; bestKey = k; }
+  const bestSym = DAY_SYMBOLS.find(s => s.key === bestKey);
+
+  let mult = 0, isFullSet = false, payKey = bestKey;
+  if (bestCount === 7) mult = bestSym.mult7;
+  else if (uniqueDays === 7) { mult = 10; isFullSet = true; payKey = "SET7"; }
+  else if (bestCount === 6) mult = 12;
+  else if (bestCount === 5) mult = 6;
+  else if (bestCount === 4) mult = 3;
+  else if (bestCount === 3) mult = 1.5;
+  else if (bestCount === 2 && bestKey === "SAT") mult = 1.2;
+
+  if (isFullSet) reelDrums.forEach(d => d.win.classList.add("winner"));
+  else if (bestCount >= 2 && mult > 0) reelDrums.forEach((d, i) => { if (finals[i].key === bestKey) d.win.classList.add("winner"); });
+
+  const reward = Math.floor(bet * mult);
+  const stage = document.getElementById("slotStage"), banner = document.getElementById("winBanner");
+  if (reward > 0) {
+    const prevBalance = state.balance;
+    state.balance += reward;
+    const newBalance = state.balance;
+    let tier = "nice", title = "NICE WIN!";
+    if (bestCount >= 6 || isFullSet) { tier = "mega"; title = bestKey === "SAT" ? "🐉 JACKPOT!" : "🏆 MEGA WIN!"; }
+    else if (bestCount >= 4 || mult >= 3) { tier = "big"; title = "🔥 BIG WIN!"; }
+    stage.classList.add(`win-${tier}`);
+    banner.textContent = `${title} +${reward} pts`;
+    banner.className = `win-banner ${tier} show`;
+    clearTimeout(bannerTimeout); bannerTimeout = setTimeout(() => banner.classList.remove("show"), 2500);
+    playWinSound(tier);
+    saveState(); renderUI(true);
+    launchWinChain(reward, payKey, tier, prevBalance, newBalance);
+  } else {
+    saveState(); renderUI();
+  }
+  isSpinning = false; setSpinDisabled(false);
+}
+document.getElementById("spinBtnLeft").onclick = handleSpin;
+document.getElementById("spinBtnRight").onclick = handleSpin;
+
+function submitDealerTopup() {
+  sfxClick();
+  const ptsInput = document.getElementById("dealerTopupPts");
+  const pinInput = document.getElementById("dealerTopupPin");
+  const msg = document.getElementById("dealerTopupMsg");
+  const pts = Math.floor(Number(ptsInput.value));
+  const pin = pinInput.value;
+  if (!pts || pts < 1) { msg.textContent = t("enterValidPts"); return; }
+  if (!verifyAdminPin(pin)) { msg.textContent = t("invalidPin"); return; }
+  state.balance = (Number(state.balance) || 0) + pts;
+  addTopupHistory(pts, "ADMIN_PIN");
+  saveState(); renderUI();
+  ptsInput.value = "";
+  pinInput.value = "";
+  msg.textContent = t("addedMsg").replace("{pts}", pts.toLocaleString());
+}
+document.getElementById("dealerTopupBtn").onclick = submitDealerTopup;
+
+function submitDealerWithdraw() {
+  sfxClick();
+  const ptsInput = document.getElementById("dealerWdPts");
+  const pinInput = document.getElementById("dealerWdPin");
+  const msg = document.getElementById("dealerWdMsg");
+  const pts = Math.floor(Number(ptsInput.value));
+  const pin = pinInput.value;
+  if (!pts || pts < 1) { msg.textContent = t("enterValidPts"); return; }
+  if (!verifyAdminPin(pin)) { msg.textContent = t("invalidPin"); return; }
+  if (pts > state.balance) { msg.textContent = t("insufficient"); return; }
+  state.balance = (Number(state.balance) || 0) - pts;
+  addWithdrawHistory(-pts, "ADMIN_PIN");
+  saveState(); renderUI();
+  ptsInput.value = "";
+  pinInput.value = "";
+  msg.textContent = t("deductedMsg").replace("{pts}", pts.toLocaleString());
+}
+document.getElementById("dealerWdBtn").onclick = submitDealerWithdraw;
+
+["dealerTopupPts", "dealerTopupPin"].forEach(id => {
+  document.getElementById(id).addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); submitDealerTopup(); }
+  });
+});
+["dealerWdPts", "dealerWdPin"].forEach(id => {
+  document.getElementById(id).addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); submitDealerWithdraw(); }
+  });
+});
+["curPinInput", "newPinInput"].forEach(id => {
+  document.getElementById(id).addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); submitPinChange(); }
+  });
+});
+document.getElementById("resetPinInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); confirmResetGame(); }
+});
+
+(function initPrefs() {
+  memoryPin = safeGet(PIN_KEY, DEFAULT_PIN) || DEFAULT_PIN;
+  const savedTheme = safeGet(THEME_KEY, "dark");
+  const savedLang = safeGet(LANG_KEY, "en");
+  bgmEnabled = safeGet(BGM_KEY, "1") !== "0";
+  sfxEnabled = safeGet(SFX_KEY, "1") !== "0";
+
+  applyTheme(savedTheme);
+  syncAudioButtons();
+  applyLanguage(savedLang);
+  updateBetDisplay();
+  syncResponsiveReels();
+  renderUI();
+  if (bgmEnabled) {
+    document.addEventListener("pointerdown", () => { if (bgmEnabled && !bgmTimer) startBgmLoop(); }, { once: true });
+  }
+})();
+</script>
+</body>
+</html>
